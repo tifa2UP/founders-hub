@@ -55,11 +55,21 @@
 .fh-apply .apply-sun{position:absolute;top:clamp(64px,9vh,110px);right:calc(var(--gutter) - 20px);width:clamp(150px,24vw,340px);aspect-ratio:1;pointer-events:none}
 .fh-apply .apply-sun.sun{border-radius:50%;transform:scale(.7)}
 .fh-apply .apply-lead{color:#CFC8BE;font-size:clamp(17px,1.4vw,21px);max-width:34ch;position:relative;z-index:1}
-.fh-apply .apply-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:clamp(44px,7vh,84px) 0 clamp(36px,6vh,64px)}
-.fh-apply .apply-facts > div{padding:22px 24px 26px 0}
-.fh-apply .apply-facts > div + div{border-left:1px solid var(--line);padding-left:24px}
-.fh-apply .apply-facts dt{color:var(--muted);margin-bottom:8px}
-.fh-apply .apply-facts dd{font-size:clamp(16px,1.3vw,19px)}
+.fh-apply .apply-lead{margin-bottom:clamp(44px,7vh,84px)}
+.fh-apply .tracks{all:unset;grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line);position:relative}
+.fh-apply .tracks legend{position:absolute;top:-34px;left:0;color:var(--muted);padding:0}
+.fh-apply .track{display:flex;flex-direction:column;padding:clamp(22px,3vw,34px);cursor:pointer;position:relative;color:var(--muted);transition:background .25s,color .25s}
+.fh-apply .track + .track{border-left:1px solid var(--line)}
+.fh-apply .track input{position:absolute;opacity:0;pointer-events:none}
+.fh-apply .track .q{font-family:var(--display);font-size:clamp(28px,3vw,44px);line-height:1;letter-spacing:-.02em;display:flex;align-items:center;gap:14px}
+.fh-apply .track .q::before{content:"";width:12px;height:12px;border-radius:50%;border:1px solid var(--line-strong);flex:none;transition:background .25s,border-color .25s,box-shadow .25s}
+.fh-apply .track-line{margin:14px 0 22px;font-size:clamp(16px,1.3vw,19px)}
+.fh-apply .track-facts{display:flex;flex-direction:column;gap:8px;color:#6E6962;transition:color .25s}
+.fh-apply .track:hover{color:var(--paper)}
+.fh-apply .track.on{color:var(--paper);background:rgba(242,239,234,.035)}
+.fh-apply .track.on .q::before{background:var(--sun-mid);border-color:var(--sun-edge);box-shadow:0 0 14px 2px rgba(255,140,50,.5)}
+.fh-apply .track.on .track-facts{color:var(--muted)}
+.fh-apply .track:has(input:focus-visible){outline:1px solid var(--sun-edge);outline-offset:-1px}
 .fh-apply .apply-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line)}
 .fh-apply .cell{display:flex;flex-direction:column;padding:clamp(22px,3vw,34px);cursor:text;transition:background .25s}
 .fh-apply .cell + .cell{border-left:1px solid var(--line)}
@@ -85,14 +95,18 @@
 .fh-apply .apply-done a{color:var(--muted);transition:color .25s}
 .fh-apply .apply-done a:hover{color:var(--paper)}
 @media (max-width:820px){
-  .fh-apply .apply-facts{grid-template-columns:1fr}
-  .fh-apply .apply-facts > div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 0}
-  .fh-apply .apply-facts > div + div{border-left:0;border-top:1px solid var(--line);padding-left:0}
-  .fh-apply .apply-facts dt{margin-bottom:0}
   .fh-apply .apply-form{grid-template-columns:1fr}
+  .fh-apply .tracks{grid-template-columns:1fr}
+  .fh-apply .track + .track{border-left:0;border-top:1px solid var(--line)}
   .fh-apply .cell + .cell{border-left:0;border-top:1px solid var(--line)}
   .fh-apply .apply-sun{top:calc(72px + env(safe-area-inset-top,0px));width:120px;right:calc(var(--gutter) - 14px)}
 }
 @media (prefers-reduced-motion:reduce){
-  .fh-apply .cell, .fh-apply .apply-send, .fh-apply .apply-send span{transition:none}
+  .fh-apply .cell, .fh-apply .track, .fh-apply .track .q::before, .fh-apply .apply-send, .fh-apply .apply-send span{transition:none}
 }
+
+/* Members placeholder */
+.fh-members .members-lead{color:#CFC8BE;font-size:clamp(17px,1.4vw,21px);max-width:34ch}
+.fh-members .members-note{color:var(--muted);margin-top:44px;padding-top:22px;border-top:1px solid var(--line)}
+.fh-members .members-note a{color:var(--paper);border-bottom:1px solid var(--line-strong);transition:color .2s,border-color .2s}
+.fh-members .members-note a:hover{color:var(--sun-edge);border-color:var(--sun-edge)}

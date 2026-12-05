@@ -7,6 +7,8 @@ import { isLinkedInUrl } from "@/lib/application-validation";
 export const runtime = "nodejs";
 
 const ApplicationSchema = z.object({
+  // Older clients send no track; they are resident applications.
+  track: z.enum(["resident", "network"]).default("resident"),
   email: z.email("Please enter a valid email address"),
   linkedin: z
     .string("Add your LinkedIn profile.")
@@ -33,8 +35,12 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function buildHtml(fields: { email: string; linkedin?: string; notes?: string }): string {
+type Fields = { track: "resident" | "network"; email: string; linkedin?: string; notes?: string };
+const TRACK_LABEL = { resident: "Resident", network: "Network" };
+
+function buildHtml(fields: Fields): string {
   const rows = [
+    ["Applying as", TRACK_LABEL[fields.track]],
     ["Email", fields.email],
     ["LinkedIn", fields.linkedin || "—"],
     ["Notes", fields.notes || "—"],
@@ -47,10 +53,11 @@ function buildHtml(fields: { email: string; linkedin?: string; notes?: string })
   return `<!doctype html><html><body style="margin:0;padding:32px;background:#fafafa;"><div style="max-width:560px;margin:0 auto;background:white;padding:32px;border:1px solid #eee;"><h1 style="margin:0 0 24px;font-family:system-ui,sans-serif;font-size:18px;">New Founders Hub application</h1><table style="border-collapse:collapse;width:100%;">${rows}</table></div></body></html>`;
 }
 
-function buildText(fields: { email: string; linkedin?: string; notes?: string }): string {
+function buildText(fields: Fields): string {
   return [
     "New Founders Hub application",
     "",
+    `Applying as: ${TRACK_LABEL[fields.track]}`,
     `Email: ${fields.email}`,
     `LinkedIn: ${fields.linkedin || "—"}`,
     `Notes: ${fields.notes || "—"}`,
@@ -60,23 +67,28 @@ function buildText(fields: { email: string; linkedin?: string; notes?: string })
 // Sent to the applicant. Fixed text only: nothing the applicant typed is repeated here,
 // so the form cannot be used to send someone else a message.
 const CONFIRM_SUBJECT = "Founders Hub: application received";
-const CONFIRM_LINES = [
-  "Thank you for applying for residency at Founders Hub.",
+const CONFIRM_FIRST = {
+  resident: "Thank you for applying for residency at Founders Hub.",
+  network: "Thank you for applying to join the Founders Hub network.",
+};
+const CONFIRM_REST = [
   "We read every application ourselves. If it looks like a fit, we will be in touch.",
   "If you want to add something in the meantime, just reply to this email.",
 ];
 
-function buildConfirmationHtml(): string {
+const confirmLines = (track: Fields["track"]) => [CONFIRM_FIRST[track], ...CONFIRM_REST];
+
+function buildConfirmationHtml(track: Fields["track"]): string {
   const font = "font-family:Georgia,'Times New Roman',serif;";
   const mono = "font-family:'Courier New',Courier,monospace;";
-  const body = CONFIRM_LINES.map(
+  const body = confirmLines(track).map(
     (line) => `<p style="margin:0 0 16px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#CFC8BE;">${line}</p>`,
   ).join("");
   return `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:0;background:#060605;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#060605;"><tr><td align="center" style="padding:40px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;"><tr><td style="padding-bottom:36px;"><span style="display:inline-block;width:12px;height:12px;border-radius:12px;background:#FA6316;vertical-align:middle;"></span><span style="${mono}font-size:13px;font-weight:bold;letter-spacing:1px;color:#F2EFEA;vertical-align:middle;padding-left:10px;">FOUNDERS HUB</span></td></tr><tr><td style="padding-bottom:24px;${font}font-size:38px;line-height:1.05;color:#F2EFEA;">Application received.</td></tr><tr><td>${body}</td></tr><tr><td style="padding-top:28px;border-top:1px solid #2A2825;${mono}font-size:11px;letter-spacing:1.5px;color:#8C877F;">MESH YOUNGSTORGET, OSLO &middot; <a href="https://www.founder-hub.com" style="color:#8C877F;">FOUNDER-HUB.COM</a></td></tr></table></td></tr></table></body></html>`;
 }
 
-function buildConfirmationText(): string {
-  return ["Application received.", "", ...CONFIRM_LINES, "", "Founders Hub", "Mesh Youngstorget, Oslo", "https://www.founder-hub.com"].join("\n");
+function buildConfirmationText(track: Fields["track"]): string {
+  return ["Application received.", "", ...confirmLines(track), "", "Founders Hub", "Mesh Youngstorget, Oslo", "https://www.founder-hub.com"].join("\n");
 }
 
 export async function POST(request: Request) {
@@ -124,8 +136,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status: 400 });
   }
 
-  const { email, linkedin, notes } = parsed.data;
-  const fields = { email, linkedin, notes };
+  const { track, email, linkedin, notes } = parsed.data;
+  const fields = { track, email, linkedin, notes };
 
   const resend = new Resend(apiKey);
 
@@ -134,7 +146,7 @@ export async function POST(request: Request) {
       from: fromEmail,
       to: recipients,
       replyTo: email,
-      subject: `[Founders Hub] New application from ${email}`,
+      subject: `[Founders Hub] New ${track === "network" ? "network " : ""}application from ${email}`,
       html: buildHtml(fields),
       text: buildText(fields),
     });
@@ -155,8 +167,8 @@ export async function POST(request: Request) {
       to: [email],
       replyTo: EMAIL,
       subject: CONFIRM_SUBJECT,
-      html: buildConfirmationHtml(),
-      text: buildConfirmationText(),
+      html: buildConfirmationHtml(track),
+      text: buildConfirmationText(track),
     });
     if (error) console.error("Resend rejected the applicant confirmation", error);
   } catch (err) {

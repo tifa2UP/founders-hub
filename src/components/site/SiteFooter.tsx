@@ -9,6 +9,7 @@ export default function SiteFooter() {
         <Link href="/news">News</Link>
         <Link href="/launches">Launches</Link>
         <Link href="/faq">FAQ</Link>
+        <Link href="/members">Members</Link>
         <a href={`mailto:${EMAIL}`}>Contact</a>
         <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">
           LinkedIn ↗

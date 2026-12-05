@@ -168,6 +168,25 @@ describe("legitimate applications", () => {
     expect(send).toHaveBeenCalledTimes(2);
   });
 
+  test("a network application is marked in both emails, and resident is the default", async () => {
+    const base = { email: "applicant@example.com", linkedin: "https://linkedin.com/in/person", notes: "Building a product." };
+    await submit({ ...base, track: "network" });
+    expect(send.mock.calls[0][0].subject).toBe("[Founders Hub] New network application from applicant@example.com");
+    expect(send.mock.calls[0][0].text).toContain("Applying as: Network");
+    expect(send.mock.calls[1][0].text).toContain("Founders Hub network");
+    send.mockClear();
+    await submit(base);
+    expect(send.mock.calls[0][0].subject).toBe("[Founders Hub] New application from applicant@example.com");
+    expect(send.mock.calls[0][0].text).toContain("Applying as: Resident");
+    expect(send.mock.calls[1][0].text).toContain("applying for residency");
+  });
+
+  test("rejects an unknown track", async () => {
+    const response = await submit({ track: "investor", email: "applicant@example.com", linkedin: "https://linkedin.com/in/person", notes: "Building a product." });
+    expect(response.status).toBe(400);
+    expectNoNotification();
+  });
+
   test("preserves plain text and escapes user content in the admin email", async () => {
     const notes = 'Building <script>alert("example")</script> & a product';
     await submit({ email: "applicant@example.com", linkedin: "https://linkedin.com/in/person", notes });
