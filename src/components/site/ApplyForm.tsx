@@ -9,6 +9,23 @@ const withScheme = (value: string) => {
   return v === "" || /^https?:\/\//i.test(v) ? v : `https://${v}`;
 };
 
+// The two ways in. Residents sit at the hub; the community builds elsewhere and joins the events and the group chat.
+const TRACKS = [
+  {
+    id: "resident",
+    name: "Resident",
+    line: "A desk on the floor at Youngstorget.",
+    facts: ["25 seats", "1500 NOK per desk per month", "No equity"],
+  },
+  {
+    id: "community",
+    name: "Community",
+    line: "For founders building somewhere else.",
+    facts: ["Invite-only events", "Group chat with the residents", "No desk"],
+  },
+] as const;
+type Track = (typeof TRACKS)[number]["id"];
+
 type Status =
   | { kind: "idle" }
   | { kind: "submitting" }
@@ -16,6 +33,7 @@ type Status =
   | { kind: "error"; message: string };
 
 export default function ApplyForm() {
+  const [track, setTrack] = useState<Track>("resident");
   const [email, setEmail] = useState("");
   const [linkedin, setLinkedin] = useState("");
   const [notes, setNotes] = useState("");
@@ -29,7 +47,7 @@ export default function ApplyForm() {
       const res = await fetch("/api/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, linkedin: withScheme(linkedin), notes, website }),
+        body: JSON.stringify({ track, email, linkedin: withScheme(linkedin), notes, website }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -76,6 +94,22 @@ export default function ApplyForm() {
           />
         </label>
       </div>
+
+      <fieldset className="tracks" disabled={submitting}>
+        <legend className="mono">Apply as</legend>
+        {TRACKS.map((t) => (
+          <label key={t.id} className={`track${track === t.id ? " on" : ""}`}>
+            <input type="radio" name="track" value={t.id} checked={track === t.id} onChange={() => setTrack(t.id)} />
+            <span className="q">{t.name}</span>
+            <span className="track-line">{t.line}</span>
+            <span className="mono track-facts">
+              {t.facts.map((f) => (
+                <span key={f}>{f}</span>
+              ))}
+            </span>
+          </label>
+        ))}
+      </fieldset>
 
       <label className="cell">
         <span className="q">Email</span>
