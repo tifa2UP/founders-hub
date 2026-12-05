@@ -84,7 +84,7 @@ function rowsFor(fields: Fields): [string, string][] {
     ["Has done", fields.experience || "—"],
     ["Wants to build", fields.notes || "—"],
     ["Best work", fields.work || "—"],
-    ["Consent", "Yes, to keep the profile for one year for events and introductions"],
+    ["Consent", "Yes, to keep the profile for events and introductions until they ask to be removed"],
   ];
 }
 const TRACK_LABEL = { resident: "Resident", network: "Network", talent: "Talent" };
@@ -117,9 +117,9 @@ const CONFIRM_FIRST = {
 };
 // A talent profile is not an application for a seat, so it gets its own words.
 const CONFIRM_TALENT = [
-  "We keep your profile for one year and use it to invite people to events and to put the right ones together.",
+  "We keep your profile and use it to invite people to events and to put the right ones together.",
   "Tell us when you start building, or when something changes: just reply to this email.",
-  "If you want your profile removed before that, reply and say so.",
+  "We keep it for as long as it is useful. If you want it removed, reply and say so.",
 ];
 const CONFIRM_REST = [
   "We read every application ourselves. If it looks like a fit, we will be in touch.",
