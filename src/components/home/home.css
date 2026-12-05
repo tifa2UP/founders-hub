@@ -22,7 +22,7 @@
 .fh-home .nav ul{display:flex;gap:28px;list-style:none}
 .fh-home .scene{position:relative}
 .fh-home .pin{position:sticky;top:0;height:100svh;overflow:hidden}
-.fh-home #dawn{height:260svh}
+.fh-home #dawn{height:360svh}
 .fh-home .sky{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 105%, rgba(251,120,34,.5), rgba(249,67,26,.16) 42%, transparent 72%);opacity:0}
 .fh-home .big-sun{position:absolute;left:50%;bottom:0;width:min(120vmin,1150px);aspect-ratio:1;transform:translate(-50%,73%);display:block}
 .fh-home .floor{position:absolute;left:-80%;right:-80%;bottom:-4%;height:85%;transform-origin:50% 100%;transform:perspective(420px) rotateX(58deg);

@@ -117,6 +117,8 @@ export default function HomeExperience() {
     const S = { dawn: 0, apply: 0 };
     const once = Array.from(el.querySelectorAll("[data-once]"));
     let last = performance.now();
+    let oneSince = 0;
+    let oneGone = 0;
     let raf = 0;
 
     const frame = (now: number) => {
@@ -150,9 +152,16 @@ export default function HomeExperience() {
       skip.style.opacity = String(skipOn);
       skip.style.pointerEvents = skipOn > 0.2 ? "auto" : "none";
       if (onScreen(scenes.dawn)) {
-      line1.forEach((w, i) => w.classList.toggle("on", p > 0.1 + i * 0.04 && p < 0.42));
+      // A fast flick must not take the first line away before it can be read: once it is up it stays
+      // for a minimum time, and the second line waits for it to fade.
+      const inOne = p > 0.07 && p < 0.44;
+      if (inOne && !oneSince) oneSince = now;
+      if (p <= 0.07) oneSince = 0;
+      const hold = !reduce && p >= 0.44 && oneSince > 0 && now - oneSince < 1700;
+      if (inOne || hold) oneGone = now + 450;
+      line1.forEach((w, i) => w.classList.toggle("on", hold || (p > 0.07 + i * 0.03 && p < 0.44)));
       // The second line stays up and scrolls away with the scene, so the screen is never empty before the creed.
-      line2.forEach((w, i) => w.classList.toggle("on", p > 0.5 + i * 0.04));
+      line2.forEach((w, i) => w.classList.toggle("on", p > 0.5 + i * 0.03 && (reduce || now >= oneGone)));
       }
 
       // 2–4. Creed, numbers and timeline are still: each appears once when it scrolls into view.
