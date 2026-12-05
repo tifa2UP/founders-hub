@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { EMAIL } from "./links";
+
 // People paste "linkedin.com/in/name" as often as the full address.
 const withScheme = (value: string) => {
   const v = value.trim();
@@ -24,7 +26,11 @@ const TRACKS = [
     facts: ["Invite-only events", "Group chat with the residents", "No desk"],
   },
 ] as const;
-type Track = (typeof TRACKS)[number]["id"];
+type Track = (typeof TRACKS)[number]["id"] | "talent";
+
+// The third way in is quieter on purpose: people we want to know about, with or without a company yet.
+const SPECIALITIES = ["Engineering", "Go-to-market", "Product", "Design", "Other"] as const;
+const STAGES = ["Already building", "Looking for a co-founder", "Open to joining a team"] as const;
 
 type Status =
   | { kind: "idle" }
@@ -37,6 +43,12 @@ export default function ApplyForm() {
   const [email, setEmail] = useState("");
   const [linkedin, setLinkedin] = useState("");
   const [notes, setNotes] = useState("");
+  const [speciality, setSpeciality] = useState("");
+  const [stage, setStage] = useState("");
+  const [experience, setExperience] = useState("");
+  const [work, setWork] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [sentAs, setSentAs] = useState<Track>("resident");
   const [website, setWebsite] = useState("");
   const [status, setStatus] = useState<Status>({ kind: "idle" });
 
@@ -47,14 +59,22 @@ export default function ApplyForm() {
       const res = await fetch("/api/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ track, email, linkedin: withScheme(linkedin), notes, website }),
+        body: JSON.stringify(
+          track === "talent"
+            ? { track, email, linkedin: withScheme(linkedin), notes, speciality, stage, experience, work: withScheme(work), consent, website }
+            : { track, email, linkedin: withScheme(linkedin), notes, website },
+        ),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         setStatus({ kind: "error", message: data.error ?? "Something went wrong." });
         return;
       }
+      setSentAs(track);
       setStatus({ kind: "success" });
+      setExperience("");
+      setWork("");
+      setConsent(false);
       setEmail("");
       setLinkedin("");
       setNotes("");
@@ -67,8 +87,12 @@ export default function ApplyForm() {
   if (status.kind === "success") {
     return (
       <div className="apply-done" role="status">
-        <span className="mono">Application received</span>
-        <h2>Thank you. We’ll be in touch if it looks like a fit.</h2>
+        <span className="mono">{sentAs === "talent" ? "Profile received" : "Application received"}</span>
+        <h2>
+          {sentAs === "talent"
+            ? "Thank you. Now we know about you. Tell us when you start building."
+            : "Thank you. We’ll be in touch if it looks like a fit."}
+        </h2>
         <Link className="mono" href="/">
           Back to the front page →
         </Link>
@@ -77,6 +101,7 @@ export default function ApplyForm() {
   }
 
   const submitting = status.kind === "submitting";
+  const talent = track === "talent";
 
   return (
     <form className="apply-form" onSubmit={handleSubmit}>
@@ -109,6 +134,11 @@ export default function ApplyForm() {
             </span>
           </label>
         ))}
+        <label className={`track slim${talent ? " on" : ""}`}>
+          <input type="radio" name="track" value="talent" checked={talent} onChange={() => setTrack("talent")} />
+          <span className="q">Talent</span>
+          <span className="track-line">Not building yet, or looking for the right team? Tell us who you are.</span>
+        </label>
       </fieldset>
 
       <label className="cell">
@@ -140,9 +170,52 @@ export default function ApplyForm() {
         />
       </label>
 
+      {talent && (
+        <>
+          <fieldset className="cell wide picks" disabled={submitting}>
+            <legend className="q">What are you best at?</legend>
+            <span className="mono hint">Pick the one that fits best</span>
+            <span className="chips">
+              {SPECIALITIES.map((s) => (
+                <label key={s} className={`mono chip${speciality === s ? " on" : ""}`}>
+                  <input type="radio" name="speciality" value={s} required checked={speciality === s} onChange={() => setSpeciality(s)} />
+                  {s}
+                </label>
+              ))}
+            </span>
+          </fieldset>
+
+          <fieldset className="cell wide picks" disabled={submitting}>
+            <legend className="q">Where are you now?</legend>
+            <span className="mono hint">You can tell us when it changes</span>
+            <span className="chips">
+              {STAGES.map((s) => (
+                <label key={s} className={`mono chip${stage === s ? " on" : ""}`}>
+                  <input type="radio" name="stage" value={s} required checked={stage === s} onChange={() => setStage(s)} />
+                  {s}
+                </label>
+              ))}
+            </span>
+          </fieldset>
+
+          <label className="cell wide">
+            <span className="q">What have you done?</span>
+            <span className="mono hint">The work you are proudest of</span>
+            <textarea
+              rows={5}
+              required
+              disabled={submitting}
+              value={experience}
+              onChange={(e) => setExperience(e.target.value)}
+              placeholder="Roles, companies, things you built or sold. Be specific."
+            />
+          </label>
+        </>
+      )}
+
       <label className="cell wide">
-        <span className="q">What are you building?</span>
-        <span className="mono hint">And why Founders Hub</span>
+        <span className="q">{talent ? "What do you want to build?" : "What are you building?"}</span>
+        <span className="mono hint">{talent ? "And why" : "And why Founders Hub"}</span>
         <textarea
           rows={6}
           required
@@ -153,6 +226,31 @@ export default function ApplyForm() {
         />
       </label>
 
+      {talent && (
+        <>
+          <label className="cell wide">
+            <span className="q">Your best work</span>
+            <span className="mono hint">Optional. One link: GitHub, a product, a portfolio</span>
+            <input
+              type="text"
+              inputMode="url"
+              disabled={submitting}
+              value={work}
+              onChange={(e) => setWork(e.target.value)}
+              placeholder="github.com/you"
+            />
+          </label>
+
+          <label className="consent">
+            <input type="checkbox" required disabled={submitting} checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+            <span>
+              Founders Hub may keep this profile to invite me to events and introduce me to other founders. We keep it until
+              you ask us to remove it. To see, change or delete it, write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+            </span>
+          </label>
+        </>
+      )}
+
       {status.kind === "error" && (
         <p className="mono apply-error" role="alert">
           {status.message}
@@ -160,7 +258,7 @@ export default function ApplyForm() {
       )}
 
       <button className="apply-send" type="submit" disabled={submitting}>
-        {submitting ? "Sending…" : "Apply"}
+        {submitting ? "Sending…" : talent ? "Send" : "Apply"}
         {!submitting && <span aria-hidden="true">→</span>}
       </button>
     </form>

@@ -6,9 +6,12 @@ import { isLinkedInUrl } from "@/lib/application-validation";
 
 export const runtime = "nodejs";
 
+const SPECIALITIES = ["Engineering", "Go-to-market", "Product", "Design", "Other"] as const;
+const STAGES = ["Already building", "Looking for a co-founder", "Open to joining a team"] as const;
+
 const ApplicationSchema = z.object({
   // Older clients send no track; they are resident applications.
-  track: z.enum(["resident", "network"]).default("resident"),
+  track: z.enum(["resident", "network", "talent"]).default("resident"),
   email: z.email("Please enter a valid email address"),
   linkedin: z
     .string("Add your LinkedIn profile.")
@@ -24,6 +27,26 @@ const ApplicationSchema = z.object({
     .min(1, "Tell us what you are building.")
     .max(5000),
   website: z.string().optional(),
+  // Talent profiles only.
+  speciality: z.enum(SPECIALITIES).optional(),
+  stage: z.enum(STAGES).optional(),
+  experience: z.string().trim().max(5000).optional(),
+  work: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => v === "" || /^https?:\/\/[^\s]+\.[^\s]+$/i.test(v), { message: "The link to your work should be a web address." })
+    .optional(),
+  consent: z.boolean().optional(),
+}).superRefine((v, ctx) => {
+  if (v.track !== "talent") return;
+  const need = (ok: unknown, path: string, message: string) => {
+    if (!ok) ctx.addIssue({ code: "custom", path: [path], message });
+  };
+  need(v.speciality, "speciality", "Choose what you are best at.");
+  need(v.stage, "stage", "Choose where you are now.");
+  need(v.experience, "experience", "Tell us what you have done.");
+  need(v.consent === true, "consent", "We need your consent to keep your profile.");
 });
 
 function escapeHtml(value: string): string {
@@ -35,16 +58,39 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-type Fields = { track: "resident" | "network"; email: string; linkedin?: string; notes?: string };
-const TRACK_LABEL = { resident: "Resident", network: "Network" };
+type Fields = {
+  track: "resident" | "network" | "talent";
+  email: string;
+  linkedin?: string;
+  notes?: string;
+  speciality?: string;
+  stage?: string;
+  experience?: string;
+  work?: string;
+};
 
-function buildHtml(fields: Fields): string {
-  const rows = [
+// One list of label and value for both the HTML and the text email, so they cannot drift apart.
+function rowsFor(fields: Fields): [string, string][] {
+  const head: [string, string][] = [
     ["Applying as", TRACK_LABEL[fields.track]],
     ["Email", fields.email],
     ["LinkedIn", fields.linkedin || "—"],
-    ["Notes", fields.notes || "—"],
-  ]
+  ];
+  if (fields.track !== "talent") return [...head, ["Notes", fields.notes || "—"]];
+  return [
+    ...head,
+    ["Best at", fields.speciality || "—"],
+    ["Where now", fields.stage || "—"],
+    ["Has done", fields.experience || "—"],
+    ["Wants to build", fields.notes || "—"],
+    ["Best work", fields.work || "—"],
+    ["Consent", "Yes, to keep the profile for events and introductions"],
+  ];
+}
+const TRACK_LABEL = { resident: "Resident", network: "Network", talent: "Talent" };
+
+function buildHtml(fields: Fields): string {
+  const rows = rowsFor(fields)
     .map(
       ([label, value]) =>
         `<tr><td style="padding:8px 16px 8px 0;color:#666;vertical-align:top;font-family:system-ui,sans-serif;font-size:13px;">${label}</td><td style="padding:8px 0;font-family:system-ui,sans-serif;font-size:14px;white-space:pre-wrap;">${escapeHtml(value)}</td></tr>`,
@@ -57,10 +103,7 @@ function buildText(fields: Fields): string {
   return [
     "New Founders Hub application",
     "",
-    `Applying as: ${TRACK_LABEL[fields.track]}`,
-    `Email: ${fields.email}`,
-    `LinkedIn: ${fields.linkedin || "—"}`,
-    `Notes: ${fields.notes || "—"}`,
+    ...rowsFor(fields).map(([label, value]) => `${label}: ${value}`),
   ].join("\n");
 }
 
@@ -70,13 +113,21 @@ const CONFIRM_SUBJECT = "Founders Hub: application received";
 const CONFIRM_FIRST = {
   resident: "Thank you for applying for residency at Founders Hub.",
   network: "Thank you for applying to join the Founders Hub network.",
+  talent: "Thank you for telling us about yourself.",
 };
+// A talent profile is not an application for a seat, so it gets its own words.
+const CONFIRM_TALENT = [
+  "We keep your profile and use it to invite people to events and to put the right ones together.",
+  "Tell us when you start building, or when something changes: just reply to this email.",
+  "If you want your profile removed, reply and say so.",
+];
 const CONFIRM_REST = [
   "We read every application ourselves. If it looks like a fit, we will be in touch.",
   "If you want to add something in the meantime, just reply to this email.",
 ];
 
-const confirmLines = (track: Fields["track"]) => [CONFIRM_FIRST[track], ...CONFIRM_REST];
+const confirmLines = (track: Fields["track"]) => [CONFIRM_FIRST[track], ...(track === "talent" ? CONFIRM_TALENT : CONFIRM_REST)];
+const confirmTitle = (track: Fields["track"]) => (track === "talent" ? "Profile received." : "Application received.");
 
 function buildConfirmationHtml(track: Fields["track"]): string {
   const font = "font-family:Georgia,'Times New Roman',serif;";
@@ -84,11 +135,11 @@ function buildConfirmationHtml(track: Fields["track"]): string {
   const body = confirmLines(track).map(
     (line) => `<p style="margin:0 0 16px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#CFC8BE;">${line}</p>`,
   ).join("");
-  return `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:0;background:#060605;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#060605;"><tr><td align="center" style="padding:40px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;"><tr><td style="padding-bottom:36px;"><span style="display:inline-block;width:12px;height:12px;border-radius:12px;background:#FA6316;vertical-align:middle;"></span><span style="${mono}font-size:13px;font-weight:bold;letter-spacing:1px;color:#F2EFEA;vertical-align:middle;padding-left:10px;">FOUNDERS HUB</span></td></tr><tr><td style="padding-bottom:24px;${font}font-size:38px;line-height:1.05;color:#F2EFEA;">Application received.</td></tr><tr><td>${body}</td></tr><tr><td style="padding-top:28px;border-top:1px solid #2A2825;${mono}font-size:11px;letter-spacing:1.5px;color:#8C877F;">MESH YOUNGSTORGET, OSLO &middot; <a href="https://www.founder-hub.com" style="color:#8C877F;">FOUNDER-HUB.COM</a></td></tr></table></td></tr></table></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:0;background:#060605;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#060605;"><tr><td align="center" style="padding:40px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;"><tr><td style="padding-bottom:36px;"><span style="display:inline-block;width:12px;height:12px;border-radius:12px;background:#FA6316;vertical-align:middle;"></span><span style="${mono}font-size:13px;font-weight:bold;letter-spacing:1px;color:#F2EFEA;vertical-align:middle;padding-left:10px;">FOUNDERS HUB</span></td></tr><tr><td style="padding-bottom:24px;${font}font-size:38px;line-height:1.05;color:#F2EFEA;">${confirmTitle(track)}</td></tr><tr><td>${body}</td></tr><tr><td style="padding-top:28px;border-top:1px solid #2A2825;${mono}font-size:11px;letter-spacing:1.5px;color:#8C877F;">MESH YOUNGSTORGET, OSLO &middot; <a href="https://www.founder-hub.com" style="color:#8C877F;">FOUNDER-HUB.COM</a></td></tr></table></td></tr></table></body></html>`;
 }
 
 function buildConfirmationText(track: Fields["track"]): string {
-  return ["Application received.", "", ...confirmLines(track), "", "Founders Hub", "Mesh Youngstorget, Oslo", "https://www.founder-hub.com"].join("\n");
+  return [confirmTitle(track), "", ...confirmLines(track), "", "Founders Hub", "Mesh Youngstorget, Oslo", "https://www.founder-hub.com"].join("\n");
 }
 
 export async function POST(request: Request) {
@@ -136,8 +187,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status: 400 });
   }
 
-  const { track, email, linkedin, notes } = parsed.data;
-  const fields = { track, email, linkedin, notes };
+  const { track, email, linkedin, notes, speciality, stage, experience, work } = parsed.data;
+  const fields: Fields = { track, email, linkedin, notes, speciality, stage, experience, work };
+  const subject =
+    track === "talent"
+      ? `[Founders Hub] New talent profile from ${email} (${speciality})`
+      : `[Founders Hub] New ${track === "network" ? "network " : ""}application from ${email}`;
 
   const resend = new Resend(apiKey);
 
@@ -146,7 +201,7 @@ export async function POST(request: Request) {
       from: fromEmail,
       to: recipients,
       replyTo: email,
-      subject: `[Founders Hub] New ${track === "network" ? "network " : ""}application from ${email}`,
+      subject,
       html: buildHtml(fields),
       text: buildText(fields),
     });
@@ -166,7 +221,7 @@ export async function POST(request: Request) {
       from: fromEmail,
       to: [email],
       replyTo: EMAIL,
-      subject: CONFIRM_SUBJECT,
+      subject: track === "talent" ? "Founders Hub: profile received" : CONFIRM_SUBJECT,
       html: buildConfirmationHtml(track),
       text: buildConfirmationText(track),
     });
