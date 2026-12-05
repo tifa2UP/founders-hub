@@ -54,7 +54,7 @@
 .fh-apply h1{margin-bottom:22px;position:relative;z-index:1}
 .fh-apply .apply-sun{position:absolute;top:clamp(64px,9vh,110px);right:calc(var(--gutter) - 20px);width:clamp(150px,24vw,340px);aspect-ratio:1;pointer-events:none}
 .fh-apply .apply-sun.sun{border-radius:50%;transform:scale(.7)}
-.fh-apply .apply-lead{color:#CFC8BE;font-size:clamp(17px,1.4vw,21px);max-width:34ch;position:relative;z-index:1}
+.fh-apply .apply-lead{color:#CFC8BE;font-size:clamp(17px,1.4vw,21px);max-width:38ch;position:relative;z-index:1}
 .fh-apply .apply-lead{margin-bottom:clamp(44px,7vh,84px)}
 .fh-apply .tracks{all:unset;grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr);border-bottom:1px solid var(--line);position:relative}
 .fh-apply .tracks legend{position:absolute;top:-34px;left:0;color:var(--muted);padding:0}
