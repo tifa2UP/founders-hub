@@ -13,7 +13,7 @@ export default function SitePage({
 }: {
   label: string;
   title: string;
-  variant?: "article";
+  variant?: "article" | "apply";
   children: React.ReactNode;
 }) {
   return (
@@ -41,11 +41,13 @@ export default function SitePage({
         <span className="mono page-label">{label}</span>
         <h1>{title}</h1>
         {children}
-        <div className="page-cta">
-          <Link className="apply-btn" href="/apply">
-            Apply <span>→</span>
-          </Link>
-        </div>
+        {variant !== "apply" && (
+          <div className="page-cta">
+            <Link className="apply-btn" href="/apply">
+              Apply <span>→</span>
+            </Link>
+          </div>
+        )}
       </main>
       <SiteFooter />
     </div>
