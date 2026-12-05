@@ -96,3 +96,9 @@
 @media (prefers-reduced-motion:reduce){
   .fh-apply .cell, .fh-apply .apply-send, .fh-apply .apply-send span{transition:none}
 }
+
+/* Members placeholder */
+.fh-members .members-lead{color:#CFC8BE;font-size:clamp(17px,1.4vw,21px);max-width:34ch}
+.fh-members .members-note{color:var(--muted);margin-top:44px;padding-top:22px;border-top:1px solid var(--line)}
+.fh-members .members-note a{color:var(--paper);border-bottom:1px solid var(--line-strong);transition:color .2s,border-color .2s}
+.fh-members .members-note a:hover{color:var(--sun-edge);border-color:var(--sun-edge)}

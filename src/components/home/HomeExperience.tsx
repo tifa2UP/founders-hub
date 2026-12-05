@@ -207,6 +207,9 @@ export default function HomeExperience() {
           <li>
             <Link href="/apply">Apply</Link>
           </li>
+          <li className="nav-members">
+            <Link href="/members">Members</Link>
+          </li>
         </ul>
       </header>
 
