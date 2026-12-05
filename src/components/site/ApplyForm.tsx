@@ -11,22 +11,18 @@ const withScheme = (value: string) => {
   return v === "" || /^https?:\/\//i.test(v) ? v : `https://${v}`;
 };
 
-// The two ways in. Residents sit at the hub; the network is founders we cannot seat (too big, or based elsewhere) who join the events and the group chat. Former residents are in it already and do not apply.
-const TRACKS = [
-  {
-    id: "resident",
-    name: "Resident",
-    line: "A desk on the floor at Youngstorget.",
-    facts: ["25 seats", "1500 NOK per desk per month", "No equity"],
-  },
-  {
-    id: "network",
-    name: "Network",
-    line: "For strong founders who build somewhere else.",
-    facts: ["Invite-only events", "Group chat with the residents", "No desk"],
-  },
+// Three ways in, and residency is the one the page is about. Network (founders we cannot seat: too big, or based
+// elsewhere; former residents are in it already) and Talent (people we want to know about) are quiet rows under it.
+const RESIDENT_FACTS = [
+  { label: "Seats", value: "25" },
+  { label: "Desk", value: "1500 NOK per month" },
+  { label: "Equity", value: "None" },
+];
+const QUIET = [
+  { id: "network", name: "Network", line: "For strong founders who build somewhere else. Invite-only events and a group chat." },
+  { id: "talent", name: "Talent", line: "Not building yet, or looking for the right team? Tell us who you are." },
 ] as const;
-type Track = (typeof TRACKS)[number]["id"] | "talent";
+type Track = "resident" | (typeof QUIET)[number]["id"];
 
 // The third way in is quieter on purpose: people we want to know about, with or without a company yet.
 const SPECIALITIES = ["Engineering", "Go-to-market", "Product", "Design", "Other"] as const;
@@ -122,23 +118,26 @@ export default function ApplyForm() {
 
       <fieldset className="tracks" disabled={submitting}>
         <legend className="mono">Apply as</legend>
-        {TRACKS.map((t) => (
-          <label key={t.id} className={`track${track === t.id ? " on" : ""}`}>
+        <label className={`track main${track === "resident" ? " on" : ""}`}>
+          <input type="radio" name="track" value="resident" checked={track === "resident"} onChange={() => setTrack("resident")} />
+          <span className="q">Resident</span>
+          <span className="track-line">One of 25 seats on the floor at Youngstorget, among Norway’s most ambitious founders.</span>
+          <span className="track-facts">
+            {RESIDENT_FACTS.map((f) => (
+              <span key={f.label}>
+                <span className="mono">{f.label}</span>
+                {f.value}
+              </span>
+            ))}
+          </span>
+        </label>
+        {QUIET.map((t) => (
+          <label key={t.id} className={`track slim${track === t.id ? " on" : ""}`}>
             <input type="radio" name="track" value={t.id} checked={track === t.id} onChange={() => setTrack(t.id)} />
             <span className="q">{t.name}</span>
             <span className="track-line">{t.line}</span>
-            <span className="mono track-facts">
-              {t.facts.map((f) => (
-                <span key={f}>{f}</span>
-              ))}
-            </span>
           </label>
         ))}
-        <label className={`track slim${talent ? " on" : ""}`}>
-          <input type="radio" name="track" value="talent" checked={talent} onChange={() => setTrack("talent")} />
-          <span className="q">Talent</span>
-          <span className="track-line">Not building yet, or looking for the right team? Tell us who you are.</span>
-        </label>
       </fieldset>
 
       <label className="cell">
