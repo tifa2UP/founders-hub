@@ -20,7 +20,7 @@ const TRACKS = [
   {
     id: "network",
     name: "Network",
-    line: "For founders we can’t seat here, but want in the room.",
+    line: "For strong founders who build somewhere else.",
     facts: ["Invite-only events", "Group chat with the residents", "No desk"],
   },
 ] as const;
