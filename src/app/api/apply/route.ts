@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
+import { EMAIL } from "@/components/site/links";
 import { isLinkedInUrl } from "@/lib/application-validation";
 
 export const runtime = "nodejs";
@@ -8,14 +9,18 @@ export const runtime = "nodejs";
 const ApplicationSchema = z.object({
   email: z.email("Please enter a valid email address"),
   linkedin: z
-    .string()
+    .string("Add your LinkedIn profile.")
     .trim()
+    .min(1, "Add your LinkedIn profile.")
     .max(500)
-    .refine((value) => value === "" || isLinkedInUrl(value), {
-      message: "Enter a LinkedIn profile or company URL (for example, https://www.linkedin.com/in/your-name) or leave it blank.",
-    })
-    .optional(),
-  notes: z.string().trim().max(5000).optional().or(z.literal("")),
+    .refine(isLinkedInUrl, {
+      message: "Enter a LinkedIn profile or company URL, for example https://www.linkedin.com/in/your-name.",
+    }),
+  notes: z
+    .string("Tell us what you are building.")
+    .trim()
+    .min(1, "Tell us what you are building.")
+    .max(5000),
   website: z.string().optional(),
 });
 
@@ -50,6 +55,28 @@ function buildText(fields: { email: string; linkedin?: string; notes?: string })
     `LinkedIn: ${fields.linkedin || "—"}`,
     `Notes: ${fields.notes || "—"}`,
   ].join("\n");
+}
+
+// Sent to the applicant. Fixed text only: nothing the applicant typed is repeated here,
+// so the form cannot be used to send someone else a message.
+const CONFIRM_SUBJECT = "Founders Hub: application received";
+const CONFIRM_LINES = [
+  "Thank you for applying for residency at Founders Hub.",
+  "We read every application ourselves and answer within a few days.",
+  "If you want to add something in the meantime, just reply to this email.",
+];
+
+function buildConfirmationHtml(): string {
+  const font = "font-family:Georgia,'Times New Roman',serif;";
+  const mono = "font-family:'Courier New',Courier,monospace;";
+  const body = CONFIRM_LINES.map(
+    (line) => `<p style="margin:0 0 16px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#CFC8BE;">${line}</p>`,
+  ).join("");
+  return `<!doctype html><html><body style="margin:0;padding:0;background:#060605;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#060605;"><tr><td align="center" style="padding:40px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;"><tr><td style="padding-bottom:36px;"><span style="display:inline-block;width:12px;height:12px;border-radius:12px;background:#FA6316;vertical-align:middle;"></span><span style="${mono}font-size:13px;font-weight:bold;letter-spacing:1px;color:#F2EFEA;vertical-align:middle;padding-left:10px;">FOUNDERS HUB</span></td></tr><tr><td style="padding-bottom:24px;${font}font-size:38px;line-height:1.05;color:#F2EFEA;">Application received.</td></tr><tr><td>${body}</td></tr><tr><td style="padding-top:28px;border-top:1px solid #2A2825;${mono}font-size:11px;letter-spacing:1.5px;color:#8C877F;">MESH YOUNGSTORGET, OSLO &middot; <a href="https://www.founder-hub.com" style="color:#8C877F;">FOUNDER-HUB.COM</a></td></tr></table></td></tr></table></body></html>`;
+}
+
+function buildConfirmationText(): string {
+  return ["Application received.", "", ...CONFIRM_LINES, "", "Founders Hub", "Mesh Youngstorget, Oslo", "https://www.founder-hub.com"].join("\n");
 }
 
 export async function POST(request: Request) {
@@ -98,11 +125,7 @@ export async function POST(request: Request) {
   }
 
   const { email, linkedin, notes } = parsed.data;
-  const fields = {
-    email,
-    linkedin: linkedin || undefined,
-    notes: notes || undefined,
-  };
+  const fields = { email, linkedin, notes };
 
   const resend = new Resend(apiKey);
 
@@ -123,6 +146,21 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("Unexpected error sending application email", err);
     return NextResponse.json({ error: "Something went wrong. Try again later." }, { status: 500 });
+  }
+
+  // The application has reached us. A failed confirmation must not turn that into an error for the applicant.
+  try {
+    const { error } = await resend.emails.send({
+      from: fromEmail,
+      to: [email],
+      replyTo: EMAIL,
+      subject: CONFIRM_SUBJECT,
+      html: buildConfirmationHtml(),
+      text: buildConfirmationText(),
+    });
+    if (error) console.error("Resend rejected the applicant confirmation", error);
+  } catch (err) {
+    console.error("Unexpected error sending the applicant confirmation", err);
   }
 
   return NextResponse.json({ ok: true });

@@ -133,12 +133,18 @@ describe("legitimate applications", () => {
     });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true });
-    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledTimes(2);
     expect(send.mock.calls[0][0]).toMatchObject({
       to: ["admin@example.com", "second-admin@example.com"],
       replyTo: "a.pplicant@example.com",
     });
     expect(send.mock.calls[0][0].text).toContain(`LinkedIn: ${linkedin.trim()}`);
+    // The applicant gets a fixed confirmation that repeats nothing they typed.
+    const confirmation = send.mock.calls[1][0];
+    expect(confirmation.to).toEqual(["a.pplicant@example.com"]);
+    expect(confirmation.subject).toBe("Founders Hub: application received");
+    expect(confirmation.html).not.toContain("looking for an Oslo workspace");
+    expect(confirmation.text).not.toContain("looking for an Oslo workspace");
   });
 
   test.each([
@@ -146,15 +152,25 @@ describe("legitimate applications", () => {
     { email: "applicant@example.com", linkedin: "", notes: "", website: "" },
     { email: "applicant@example.com", linkedin: "   ", website: "   " },
     { email: "applicant@example.com", notes: "I run https://example.com and am looking for a desk." },
-  ])("preserves optional fields and older clients: %j", async (payload) => {
+    { email: "applicant@example.com", linkedin: "https://linkedin.com/in/person" },
+    { email: "applicant@example.com", linkedin: "https://linkedin.com/in/person", notes: "   " },
+  ])("rejects applications without LinkedIn or a description: %j", async (payload) => {
     const response = await submit(payload);
+    expect(response.status).toBe(400);
+    expectNoNotification();
+  });
+
+  test("still accepts the application when the confirmation to the applicant fails", async () => {
+    send.mockResolvedValueOnce({ data: { id: "admin" }, error: null });
+    send.mockRejectedValueOnce(new Error("test confirmation failure"));
+    const response = await submit({ email: "applicant@example.com", linkedin: "https://linkedin.com/in/person", notes: "Building a product." });
     expect(response.status).toBe(200);
-    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledTimes(2);
   });
 
   test("preserves plain text and escapes user content in the admin email", async () => {
     const notes = 'Building <script>alert("example")</script> & a product';
-    await submit({ email: "applicant@example.com", notes });
+    await submit({ email: "applicant@example.com", linkedin: "https://linkedin.com/in/person", notes });
     const message = send.mock.calls[0][0];
     expect(message.text).toContain(notes);
     expect(message.html).toContain("&lt;script&gt;");
@@ -199,14 +215,14 @@ describe("existing errors", () => {
 
   test("returns 502 when the email provider rejects a genuine application", async () => {
     send.mockResolvedValueOnce({ error: { message: "test rejection" } });
-    const response = await submit({ email: "applicant@example.com" });
+    const response = await submit({ email: "applicant@example.com", linkedin: "https://linkedin.com/in/person", notes: "Building a product." });
     expect(response.status).toBe(502);
     expect(send).toHaveBeenCalledTimes(1);
   });
 
   test("returns 500 when the email provider throws", async () => {
     send.mockRejectedValueOnce(new Error("test provider failure"));
-    const response = await submit({ email: "applicant@example.com" });
+    const response = await submit({ email: "applicant@example.com", linkedin: "https://linkedin.com/in/person", notes: "Building a product." });
     expect(response.status).toBe(500);
     expect(send).toHaveBeenCalledTimes(1);
   });

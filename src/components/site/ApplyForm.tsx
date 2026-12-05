@@ -3,6 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 
+// People paste "linkedin.com/in/name" as often as the full address.
+const withScheme = (value: string) => {
+  const v = value.trim();
+  return v === "" || /^https?:\/\//i.test(v) ? v : `https://${v}`;
+};
+
 type Status =
   | { kind: "idle" }
   | { kind: "submitting" }
@@ -23,7 +29,7 @@ export default function ApplyForm() {
       const res = await fetch("/api/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, linkedin, notes, website }),
+        body: JSON.stringify({ email, linkedin: withScheme(linkedin), notes, website }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -87,14 +93,16 @@ export default function ApplyForm() {
 
       <label className="cell">
         <span className="q">LinkedIn</span>
-        <span className="mono hint">Optional</span>
+        <span className="mono hint">Your profile</span>
         <input
-          type="url"
+          type="text"
+          inputMode="url"
           autoComplete="url"
+          required
           disabled={submitting}
           value={linkedin}
           onChange={(e) => setLinkedin(e.target.value)}
-          placeholder="https://linkedin.com/in/you"
+          placeholder="linkedin.com/in/you"
         />
       </label>
 
@@ -103,6 +111,7 @@ export default function ApplyForm() {
         <span className="mono hint">And why Founders Hub</span>
         <textarea
           rows={6}
+          required
           disabled={submitting}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
