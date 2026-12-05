@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 
 const ApplicationSchema = z.object({
   // Older clients send no track; they are resident applications.
-  track: z.enum(["resident", "community"]).default("resident"),
+  track: z.enum(["resident", "network"]).default("resident"),
   email: z.email("Please enter a valid email address"),
   linkedin: z
     .string("Add your LinkedIn profile.")
@@ -35,8 +35,8 @@ function escapeHtml(value: string): string {
     .replace(/'/g, "&#39;");
 }
 
-type Fields = { track: "resident" | "community"; email: string; linkedin?: string; notes?: string };
-const TRACK_LABEL = { resident: "Resident", community: "Community" };
+type Fields = { track: "resident" | "network"; email: string; linkedin?: string; notes?: string };
+const TRACK_LABEL = { resident: "Resident", network: "Network" };
 
 function buildHtml(fields: Fields): string {
   const rows = [
@@ -69,7 +69,7 @@ function buildText(fields: Fields): string {
 const CONFIRM_SUBJECT = "Founders Hub: application received";
 const CONFIRM_FIRST = {
   resident: "Thank you for applying for residency at Founders Hub.",
-  community: "Thank you for applying to join the Founders Hub community.",
+  network: "Thank you for applying to join the Founders Hub network.",
 };
 const CONFIRM_REST = [
   "We read every application ourselves. If it looks like a fit, we will be in touch.",
@@ -146,7 +146,7 @@ export async function POST(request: Request) {
       from: fromEmail,
       to: recipients,
       replyTo: email,
-      subject: `[Founders Hub] New ${track === "community" ? "community " : ""}application from ${email}`,
+      subject: `[Founders Hub] New ${track === "network" ? "network " : ""}application from ${email}`,
       html: buildHtml(fields),
       text: buildText(fields),
     });

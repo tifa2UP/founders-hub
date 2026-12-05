@@ -20,7 +20,7 @@ export const FAQ: Faq[] = [
   },
   {
     q: "How do I apply?",
-    a: "Choose resident or community, then fill in your email, your LinkedIn and a few lines about what you are building.",
+    a: "Choose resident or network, then fill in your email, your LinkedIn and a few lines about what you are building.",
     link: { label: "Apply", href: "/apply" },
   },
   {
@@ -29,7 +29,7 @@ export const FAQ: Faq[] = [
   },
   {
     q: "Can I be part of it without a desk?",
-    a: "Yes. Founders who build somewhere else can apply to join the community. That means invite-only events and a group chat with the residents, not a desk.",
+    a: "Yes. Companies that have outgrown the hub, or are too far along to sit at a desk, can apply to join the network. That means invite-only events and a group chat with the residents, not a desk.",
     link: { label: "Apply", href: "/apply" },
   },
   {

@@ -9,7 +9,7 @@ const withScheme = (value: string) => {
   return v === "" || /^https?:\/\//i.test(v) ? v : `https://${v}`;
 };
 
-// The two ways in. Residents sit at the hub; the community builds elsewhere and joins the events and the group chat.
+// The two ways in. Residents sit at the hub; the network is companies that sit elsewhere and join the events and the group chat.
 const TRACKS = [
   {
     id: "resident",
@@ -18,9 +18,9 @@ const TRACKS = [
     facts: ["25 seats", "1500 NOK per desk per month", "No equity"],
   },
   {
-    id: "community",
-    name: "Community",
-    line: "For founders building somewhere else.",
+    id: "network",
+    name: "Network",
+    line: "For companies that have outgrown the hub, or were never going to fit at a desk.",
     facts: ["Invite-only events", "Group chat with the residents", "No desk"],
   },
 ] as const;

@@ -168,12 +168,12 @@ describe("legitimate applications", () => {
     expect(send).toHaveBeenCalledTimes(2);
   });
 
-  test("a community application is marked in both emails, and resident is the default", async () => {
+  test("a network application is marked in both emails, and resident is the default", async () => {
     const base = { email: "applicant@example.com", linkedin: "https://linkedin.com/in/person", notes: "Building a product." };
-    await submit({ ...base, track: "community" });
-    expect(send.mock.calls[0][0].subject).toBe("[Founders Hub] New community application from applicant@example.com");
-    expect(send.mock.calls[0][0].text).toContain("Applying as: Community");
-    expect(send.mock.calls[1][0].text).toContain("Founders Hub community");
+    await submit({ ...base, track: "network" });
+    expect(send.mock.calls[0][0].subject).toBe("[Founders Hub] New network application from applicant@example.com");
+    expect(send.mock.calls[0][0].text).toContain("Applying as: Network");
+    expect(send.mock.calls[1][0].text).toContain("Founders Hub network");
     send.mockClear();
     await submit(base);
     expect(send.mock.calls[0][0].subject).toBe("[Founders Hub] New application from applicant@example.com");
