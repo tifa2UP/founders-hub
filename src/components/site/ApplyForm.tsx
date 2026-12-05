@@ -50,7 +50,7 @@ export default function ApplyForm() {
     return (
       <div className="apply-done" role="status">
         <span className="mono">Application received</span>
-        <h2>Thank you. We’ll be in touch within a few days.</h2>
+        <h2>Thank you. We’ll be in touch if it looks like a fit.</h2>
         <Link className="mono" href="/">
           Back to the front page →
         </Link>

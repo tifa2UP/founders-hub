@@ -62,7 +62,7 @@ function buildText(fields: { email: string; linkedin?: string; notes?: string })
 const CONFIRM_SUBJECT = "Founders Hub: application received";
 const CONFIRM_LINES = [
   "Thank you for applying for residency at Founders Hub.",
-  "We read every application ourselves and answer within a few days.",
+  "We read every application ourselves. If it looks like a fit, we will be in touch.",
   "If you want to add something in the meantime, just reply to this email.",
 ];
 
@@ -72,7 +72,7 @@ function buildConfirmationHtml(): string {
   const body = CONFIRM_LINES.map(
     (line) => `<p style="margin:0 0 16px;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:#CFC8BE;">${line}</p>`,
   ).join("");
-  return `<!doctype html><html><body style="margin:0;padding:0;background:#060605;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#060605;"><tr><td align="center" style="padding:40px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;"><tr><td style="padding-bottom:36px;"><span style="display:inline-block;width:12px;height:12px;border-radius:12px;background:#FA6316;vertical-align:middle;"></span><span style="${mono}font-size:13px;font-weight:bold;letter-spacing:1px;color:#F2EFEA;vertical-align:middle;padding-left:10px;">FOUNDERS HUB</span></td></tr><tr><td style="padding-bottom:24px;${font}font-size:38px;line-height:1.05;color:#F2EFEA;">Application received.</td></tr><tr><td>${body}</td></tr><tr><td style="padding-top:28px;border-top:1px solid #2A2825;${mono}font-size:11px;letter-spacing:1.5px;color:#8C877F;">MESH YOUNGSTORGET, OSLO &middot; <a href="https://www.founder-hub.com" style="color:#8C877F;">FOUNDER-HUB.COM</a></td></tr></table></td></tr></table></body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;padding:0;background:#060605;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#060605;"><tr><td align="center" style="padding:40px 20px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;"><tr><td style="padding-bottom:36px;"><span style="display:inline-block;width:12px;height:12px;border-radius:12px;background:#FA6316;vertical-align:middle;"></span><span style="${mono}font-size:13px;font-weight:bold;letter-spacing:1px;color:#F2EFEA;vertical-align:middle;padding-left:10px;">FOUNDERS HUB</span></td></tr><tr><td style="padding-bottom:24px;${font}font-size:38px;line-height:1.05;color:#F2EFEA;">Application received.</td></tr><tr><td>${body}</td></tr><tr><td style="padding-top:28px;border-top:1px solid #2A2825;${mono}font-size:11px;letter-spacing:1.5px;color:#8C877F;">MESH YOUNGSTORGET, OSLO &middot; <a href="https://www.founder-hub.com" style="color:#8C877F;">FOUNDER-HUB.COM</a></td></tr></table></td></tr></table></body></html>`;
 }
 
 function buildConfirmationText(): string {

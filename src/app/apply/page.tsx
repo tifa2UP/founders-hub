@@ -12,7 +12,7 @@ export default function ApplyPage() {
   return (
     <SitePage label="Residency" title="Apply for Residency" variant="apply">
       <ApplySun />
-      <p className="apply-lead">Tell us what you are building. We answer within a few days.</p>
+      <p className="apply-lead">Tell us what you are building. We read every application.</p>
       <dl className="apply-facts">
         {FACTS.map((f) => (
           <div key={f.label}>
