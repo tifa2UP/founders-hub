@@ -181,6 +181,53 @@ describe("legitimate applications", () => {
     expect(send.mock.calls[1][0].text).toContain("applying for residency");
   });
 
+  describe("talent profile", () => {
+    const talent = {
+      track: "talent",
+      email: "applicant@example.com",
+      linkedin: "https://linkedin.com/in/person",
+      notes: "A company in logistics.",
+      speciality: "Go-to-market",
+      stage: "Looking for a co-founder",
+      experience: "Sold software for five years.",
+      work: "https://example.com/work",
+      consent: true,
+    };
+
+    test("is sent with every field and its own subject and confirmation", async () => {
+      const response = await submit(talent);
+      expect(response.status).toBe(200);
+      const admin = send.mock.calls[0][0];
+      expect(admin.subject).toBe("[Founders Hub] New talent profile from applicant@example.com (Go-to-market)");
+      for (const part of ["Applying as: Talent", "Best at: Go-to-market", "Where now: Looking for a co-founder", "Has done: Sold software for five years.", "Wants to build: A company in logistics.", "Best work: https://example.com/work"]) {
+        expect(admin.text).toContain(part);
+      }
+      const confirm = send.mock.calls[1][0];
+      expect(confirm.subject).toBe("Founders Hub: profile received");
+      expect(confirm.text).toContain("Profile received.");
+      expect(confirm.text).not.toContain("Sold software");
+    });
+
+    test("the link to work is optional", async () => {
+      const response = await submit({ ...talent, work: "" });
+      expect(response.status).toBe(200);
+    });
+
+    test.each([
+      ["no consent", { consent: false }],
+      ["missing consent", { consent: undefined }],
+      ["no speciality", { speciality: undefined }],
+      ["unknown speciality", { speciality: "Wizard" }],
+      ["no stage", { stage: undefined }],
+      ["empty experience", { experience: "   " }],
+      ["a work link that is not a web address", { work: "javascript:alert(1)" }],
+    ])("is rejected with %s", async (_name, change) => {
+      const response = await submit({ ...talent, ...change });
+      expect(response.status).toBe(400);
+      expectNoNotification();
+    });
+  });
+
   test("rejects an unknown track", async () => {
     const response = await submit({ track: "investor", email: "applicant@example.com", linkedin: "https://linkedin.com/in/person", notes: "Building a product." });
     expect(response.status).toBe(400);
