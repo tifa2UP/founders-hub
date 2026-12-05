@@ -121,7 +121,7 @@ export default function ApplyForm() {
         <label className={`track main${track === "resident" ? " on" : ""}`}>
           <input type="radio" name="track" value="resident" checked={track === "resident"} onChange={() => setTrack("resident")} />
           <span className="q">Resident</span>
-          <span className="track-line">One of 25 seats on the floor at Youngstorget, among Norway’s most ambitious founders.</span>
+          <span className="track-line">Your team on the floor at Youngstorget, among Norway’s most ambitious founders.</span>
           <span className="track-facts">
             {RESIDENT_FACTS.map((f) => (
               <span key={f.label}>
@@ -221,7 +221,7 @@ export default function ApplyForm() {
           disabled={submitting}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder="A few lines is enough."
+          placeholder={track === "resident" ? "A few lines is enough. Say how many seats your team needs." : "A few lines is enough."}
         />
       </label>
 
