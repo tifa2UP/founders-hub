@@ -29,7 +29,7 @@ export const FAQ: Faq[] = [
   },
   {
     q: "Can I be part of it without a desk?",
-    a: "Yes. Companies that have outgrown the hub, or are too far along to sit at a desk, can apply to join the network. That means invite-only events and a group chat with the residents, not a desk.",
+    a: "Yes. Founders we can’t seat here, because the company is too big or based somewhere else, can apply to join the network. That means invite-only events and a group chat with the residents, not a desk.",
     link: { label: "Apply", href: "/apply" },
   },
   {
