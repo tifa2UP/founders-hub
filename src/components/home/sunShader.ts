@@ -17,23 +17,30 @@ vec2 cell(vec3 x){ vec3 i=floor(x), f=fract(x); float d1=8., d2=8.;
   d1=sqrt(d1); return vec2(d1, sqrt(d2)-d1); }
 void main(){
   vec2 uv=(gl_FragCoord.xy-uC)/uR; float r=length(uv);
-  vec3 deep=vec3(.78,.15,.05), core=vec3(.976,.263,.102), mid=vec3(.98,.41,.09), gold=vec3(1.,.659,.204), hot=vec3(1.,.88,.6);
+  vec3 deep=vec3(.78,.15,.05), core=vec3(.976,.263,.102), mid=vec3(.98,.41,.09), gold=vec3(1.,.659,.204), hot=vec3(1.,.88,.6), white=vec3(1.,.97,.84);
   float detail=smoothstep(40.,220.,uR);
 
   // Corona: broad streamers, fine rays, prominences and a thin bright rim at the limb.
   float d=max(r-1.,0.);
   vec2 dir=uv/max(r,1e-4);
   float fade=smoothstep(1.4,1.1,r);
+  // Heat shimmer: the air above the surface bends, so the corona never sits still.
+  dir+=(vec2(n(vec3(uv*7.,uT*.5)),n(vec3(uv*7.+31.,uT*.5)))-.5)*.05*detail;
   float st=fbm(vec3(dir*2.2,uT*.05));
   float fine=n(vec3(dir*11.,uT*.09-d*1.5));
-  float glow=exp(-d*7.)*(.25+.75*st)*(.7+.3*fine)*.62+exp(-d*2.4)*.15*(.5+st);
-  float tong=max(fbm(vec3(dir*6.+d*4.,uT*.1))-.54,0.)*.7;
-  float fil=n(vec3(uv*26.+dir*d*30.,uT*.25));
-  float prom=tong>.002 ? (1.-smoothstep(tong*.15,tong,d))*(.3+.7*fil*fil) : 0.;
+  float ray=n(vec3(dir*34.,uT*.22-d*5.));
+  float breath=1.+.07*sin(uT*.55)+.04*sin(uT*1.3+st*6.);
+  float glow=(exp(-d*6.)*(.25+.75*st)*(.6+.4*fine)*(.75+.5*ray*detail)*.8+exp(-d*2.2)*.2*(.5+st))*breath;
+  float tong=max(fbm(vec3(dir*6.+d*4.,uT*.12))-.5,0.)*.95;
+  float fil=n(vec3(uv*26.+dir*d*30.,uT*.3));
+  float fil2=n(vec3(uv*61.-dir*d*44.,uT*.45));
+  float prom=tong>.002 ? (1.-smoothstep(tong*.12,tong,d))*(.25+.75*fil*fil)*(.6+.8*fil2) : 0.;
   prom*=detail;
-  float rim=exp(-d*(26.+20.*fine))*.3;
-  vec3 ccol=mix(gold,core,clamp(d*2.2,0.,1.))*glow+mix(mid,core,clamp(d*8.,0.,1.))*prom*.5+gold*rim;
-  vec4 cor=vec4(ccol,clamp(glow+prom*.5+rim,0.,1.))*fade;
+  // Spicules: a ragged fringe of fine jets right at the limb.
+  float spic=exp(-d*(34.+60.*ray))*(.4+.6*ray)*.5*detail;
+  float rim=exp(-d*(24.+20.*fine))*.42;
+  vec3 ccol=mix(hot,core,clamp(d*2.6,0.,1.))*glow+mix(gold,core,clamp(d*7.,0.,1.))*prom*.75+hot*(rim+spic);
+  vec4 cor=vec4(ccol,clamp(glow+prom*.75+rim+spic,0.,1.))*fade;
 
   if(r<1.){
     float z=sqrt(1.-r*r); vec3 p0=vec3(uv,z); float ra=uT*.045, cr=cos(ra), sr=sin(ra);
@@ -44,7 +51,18 @@ void main(){
     float g=fbm(q*2.1+w*1.8+vec3(0.,0.,t*1.6));
     vec2 ce=cell(p*34.+w*2.5+vec3(0.,0.,uT*.1));
     float gran=(1.-smoothstep(0.,.95,ce.x))*.65+smoothstep(0.,.3,ce.y)*.35;
-    float tex=mix(g, g*.74+gran*.3, detail);
+    // Up close: a second, finer boil inside each cell, and bright threads of plasma running between them.
+    float near=smoothstep(170.,420.,uR);
+    if(near>0.){
+      vec2 c2=cell(p*83.+w*5.+vec3(0.,0.,uT*.17));
+      gran=mix(gran, gran*.72+((1.-smoothstep(0.,.9,c2.x))*.6+smoothstep(0.,.3,c2.y)*.4)*.34, near);
+    }
+    float th=1.-abs(2.*n(p*8.5+w*3.2+vec3(t*1.4,0.,-t))-1.);
+    float th2=1.-abs(2.*n(p*19.+g*3.-vec3(0.,t*2.2,t))-1.);
+    float thread=pow(th,5.)*.75+pow(th*th2,4.)*.9;
+    // Slow swells of heat: whole regions run hotter, then cool.
+    float swell=smoothstep(.42,.8,fbm(q*.55+vec3(-t*.9,t*.5,t*.7)));
+    float tex=mix(g, g*.7+gran*.3+thread*.2*(.4+swell)+swell*.1, detail);
     // Sunspots in two mid-latitude belts, each with a dark umbra and a softer penumbra.
     float lat=abs(p.y);
     float belt=smoothstep(.08,.2,lat)*smoothstep(.62,.42,lat);
@@ -55,13 +73,17 @@ void main(){
     // Limb darkening: the edge is cooler and deeper red than the centre.
     vec3 base=mix(deep,mid,smoothstep(0.,.5,z));
     base=mix(base,gold,smoothstep(.45,1.,z)*.5);
-    vec3 col=mix(base*vec3(.84,.6,.5),base*1.34,tex);
-    col=mix(col,hot,smoothstep(.72,1.,tex)*.3);
+    vec3 col=mix(base*vec3(.74,.46,.36),base*1.42,tex);
+    col=mix(col,hot,smoothstep(.66,1.,tex)*.42);
+    // White heat where the plasma wells up, strongest facing the viewer.
+    float heat=thread*(.35+.65*swell)*detail;
+    col+=white*heat*.34*(.35+.65*z);
+    col+=gold*swell*.1*detail;
     col*=1.-.32*(1.-z);
-    col+=hot*fac*.16*(1.-z*.6);
+    col+=hot*fac*.3*(1.-z*.5);
     col=mix(col,col*vec3(.6,.45,.42),pen*.75);
     col=mix(col,vec3(.17,.04,.02),umb*.85);
-    col+=gold*pow(1.-z,6.)*.14;
+    col+=hot*pow(1.-z,7.)*.3;
     float aa=smoothstep(1.,1.-1.5/uR,r);
     gl_FragColor=vec4(col,1.)*aa+cor*(1.-aa);
   } else {
