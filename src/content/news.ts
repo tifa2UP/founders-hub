@@ -87,7 +87,7 @@ export const NEWS: NewsItem[] = [
   {
     when: "23 Jun 2026",
     title: "New head, and 25 fixed seats",
-    summary: "Andreas Staune-Mittet, a former professional cyclist, takes over as head of Founders Hub. The hub grows from 23 founders to 25 fixed seats and 15 flex desks.",
+    summary: "Andreas Staune-Mittet, a former professional cyclist, takes over as head of Founders Hub. The hub grows from 23 founders to 25 fixed seats.",
     source: {
       label: "Shifter",
       href: "https://www.shifter.no/nyheter/tidligere-proffsyklist-blir-ny-sjef-for-satsehub/467988",
