@@ -244,8 +244,8 @@ export default function ApplyForm() {
           <label className="consent">
             <input type="checkbox" required disabled={submitting} checked={consent} onChange={(e) => setConsent(e.target.checked)} />
             <span>
-              Founders Hub may keep this profile to invite me to events and introduce me to other founders. We keep it until
-              you ask us to remove it. To see, change or delete it, write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+              Founders Hub may keep this profile to invite me to events and introduce me to other founders. We keep it for one
+              year, or until you ask us to remove it. To see, change or delete it, write to <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
             </span>
           </label>
         </>
