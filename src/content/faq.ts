@@ -28,6 +28,11 @@ export const FAQ: Faq[] = [
     a: "There are 25 fixed seats, so most applicants do not get one. We look for wildly ambitious founders who want to redefine an industry. We look at what you have built so far and what you are trying to build.",
   },
   {
+    q: "Can I apply if I do not need a desk?",
+    a: "Yes. Apply the same way and tell us that you build somewhere else. We decide together what fits after we have read it.",
+    link: { label: "Apply", href: "/apply" },
+  },
+  {
     q: "What if I am not building yet?",
     a: "Tell us who you are anyway. Choose talent on the apply page and say what you are best at, what you have done and what you want to build. We use the profiles to invite people to events and to put the right ones together.",
     link: { label: "Apply", href: "/apply" },

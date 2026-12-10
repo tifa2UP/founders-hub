@@ -129,6 +129,7 @@ export default function ApplyForm() {
               </span>
             ))}
           </span>
+          <span className="track-note">Building somewhere else, or not sure about a desk? Apply anyway and tell us.</span>
         </label>
         {QUIET.map((t) => (
           <label key={t.id} className={`track slim${track === t.id ? " on" : ""}`}>
@@ -220,7 +221,7 @@ export default function ApplyForm() {
           disabled={submitting}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          placeholder={track === "resident" ? "A few lines is enough. Say how many seats your team needs." : "A few lines is enough."}
+          placeholder={track === "resident" ? "A few lines is enough. Say how many seats your team needs, or that you build somewhere else." : "A few lines is enough."}
         />
       </label>
 
