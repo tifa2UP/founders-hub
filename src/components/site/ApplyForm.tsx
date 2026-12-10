@@ -11,15 +11,14 @@ const withScheme = (value: string) => {
   return v === "" || /^https?:\/\//i.test(v) ? v : `https://${v}`;
 };
 
-// Three ways in, and residency is the one the page is about. Network (founders we cannot seat: too big, or based
-// elsewhere; former residents are in it already) and Talent (people we want to know about) are quiet rows under it.
+// Two ways in, and residency is the one the page is about. Talent (people we want to know about) is a quiet row
+// under it. Everyone who wants a seat applies as a resident: the selection happens after, not in the form.
 const RESIDENT_FACTS = [
   { label: "Seats", value: "25" },
   { label: "Desk", value: "1500 NOK per month" },
   { label: "Equity", value: "None" },
 ];
 const QUIET = [
-  { id: "network", name: "Network", line: "For strong founders who build somewhere else. Invite-only events and a group chat." },
   { id: "talent", name: "Talent", line: "Not building yet, or looking for the right team? Tell us who you are." },
 ] as const;
 type Track = "resident" | (typeof QUIET)[number]["id"];
