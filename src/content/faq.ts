@@ -20,7 +20,7 @@ export const FAQ: Faq[] = [
   },
   {
     q: "How do I apply?",
-    a: "Choose resident, network or talent, then fill in your email, your LinkedIn and a few lines about what you are building.",
+    a: "Choose resident or talent, then fill in your email, your LinkedIn and a few lines about what you are building.",
     link: { label: "Apply", href: "/apply" },
   },
   {
@@ -28,8 +28,8 @@ export const FAQ: Faq[] = [
     a: "There are 25 fixed seats, so most applicants do not get one. We look for wildly ambitious founders who want to redefine an industry. We look at what you have built so far and what you are trying to build.",
   },
   {
-    q: "Can I be part of it without a desk?",
-    a: "Yes. Strong founders who build somewhere else can apply to join the network. That means invite-only events and a group chat with the residents, not a desk.",
+    q: "Can I apply if I do not need a desk?",
+    a: "Yes. Apply the same way and tell us that you build somewhere else. We decide together what fits after we have read it.",
     link: { label: "Apply", href: "/apply" },
   },
   {
