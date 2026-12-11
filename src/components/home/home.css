@@ -22,7 +22,7 @@
 .fh-home .nav ul{display:flex;gap:28px;list-style:none}
 .fh-home .scene{position:relative}
 .fh-home .pin{position:sticky;top:0;height:100svh;height:100lvh;overflow:hidden}
-.fh-home #dawn{height:300svh;height:300lvh}
+.fh-home #dawn{height:210svh;height:210lvh}
 .fh-home .sky{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 105%, rgba(251,120,34,.5), rgba(249,67,26,.16) 42%, transparent 72%);opacity:0}
 .fh-home .big-sun{position:absolute;left:50%;bottom:0;width:min(120vmin,1150px);aspect-ratio:1;transform:translate(-50%,73%);display:block}
 .fh-home .floor{position:absolute;left:-80%;right:-80%;bottom:-4%;height:85%;transform-origin:50% 100%;transform:perspective(420px) rotateX(58deg);
@@ -32,17 +32,12 @@
 .fh-home .lockup{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:clamp(14px,2vw,26px);white-space:nowrap}
 .fh-home .lockup .sun{width:clamp(44px,5.4vw,84px);height:clamp(44px,5.4vw,84px);box-shadow:0 0 40px rgba(251,120,34,.5)}
 .fh-home .lockup b{font-family:var(--mono);font-weight:700;font-size:clamp(24px,4vw,58px);letter-spacing:.01em}
-.fh-home .tagline{position:absolute;left:var(--gutter);right:var(--gutter);top:calc(44% + clamp(46px,4.8vw,76px));text-align:center;color:rgba(242,239,234,.74);font-size:clamp(15px,1.35vw,20px);text-wrap:balance}
+.fh-home .tagline{font-family:var(--body);font-weight:400;letter-spacing:0;line-height:1.5;position:absolute;left:var(--gutter);right:var(--gutter);top:calc(44% + clamp(46px,4.8vw,76px));text-align:center;color:rgba(242,239,234,.74);font-size:clamp(15px,1.35vw,20px);text-wrap:balance}
 .fh-home .cue{position:absolute;left:50%;top:calc(44% + clamp(110px,10vw,150px));transform:translateX(-50%)}
 .fh-home .skip{all:unset;position:absolute;right:var(--gutter);top:calc(100svh - 62px - env(safe-area-inset-bottom,0px));z-index:3;cursor:pointer;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:rgba(242,239,234,.62);padding:8px 0;transition:color .25s}
 .fh-home .skip:hover{color:var(--paper)}
 .fh-home .cue span{display:block;width:1px;height:40px;background:linear-gradient(var(--sun-edge),transparent);animation:cue 2.2s ease-in-out infinite}
 @keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
-.fh-home .line{position:absolute;left:var(--gutter);right:var(--gutter);top:18%;font-family:var(--display);font-size:clamp(46px,8.4vw,140px);line-height:.92;letter-spacing:-.02em;max-width:14ch;z-index:2}
-.fh-home .line .w{display:inline-block;opacity:0;transform:translateY(.35em);filter:blur(6px);transition:opacity .5s ease,transform .7s cubic-bezier(.2,.7,.2,1),filter .6s}
-.fh-home .line .w.on{opacity:1;transform:none;filter:none;transition-delay:calc(var(--i,0)*60ms)}
-.fh-home .line.out .w:not(.on){transform:translateY(-.35em);transition:opacity .26s ease,transform .4s cubic-bezier(.4,0,.9,.3),filter .26s}
-.fh-home .line em{font-style:italic}
 .fh-home #creed{min-height:100svh;display:flex;align-items:center;padding-block:18svh}
 .fh-home .afterglow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(80% 50% at 50% 38%, rgba(251,120,34,.12), rgba(249,67,26,.04) 45%, transparent 75%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 30%,#000 70%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 30%,#000 70%,transparent 100%)}
 .fh-home .creed-copy{position:relative;font-family:var(--display);letter-spacing:-.015em}
@@ -139,11 +134,9 @@
 @media (max-width:820px){
 .fh-home .logos img{height:22px}
 .fh-home .logos img.tall{height:28px}
-.fh-home .line{top:20%}
 }
 @media (prefers-reduced-motion:reduce){
 .fh-home .apply-copy, .fh-home .reveal{opacity:1;transform:none;filter:none;transition:none}
-.fh-home .line .w{transform:none;filter:none;transition:none}
 .fh-home #dawn{height:100svh;height:100lvh}
 .fh-home .skip{display:none}
 .fh-home .tl .hs-trail, .fh-home .tl .ms{transition:none}
