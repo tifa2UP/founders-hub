@@ -78,6 +78,22 @@ const FACTS = [
   { n: "0%", label: "equity taken" },
 ];
 
+// Why a founder should choose this place. Three reasons, said plainly.
+const WHY = [
+  {
+    title: "Small on purpose.",
+    body: "Twenty-five seats on one floor. Everyone knows what everyone else is building, and who to ask.",
+  },
+  {
+    title: "Nothing taken.",
+    body: "We take no equity. A desk costs 1,500 kr a month, and our partners pay for the rest.",
+  },
+  {
+    title: "The bar is high.",
+    body: "Everyone on the floor is building for the world. Sit next to that every day and your own goals get bigger.",
+  },
+];
+
 // The hockey stick: flat for a long time, then steep. Milestones sit on it, evenly spaced,
 // and the curve keeps climbing past the last one.
 const hock = (x: number) => Math.pow(x, 3.2);
@@ -120,11 +136,20 @@ export default function HomeExperience() {
     let oneSince = 0;
     let oneGone = 0;
     let raf = 0;
+    let slowFrames = 0;
+    let quality = 1;
 
     const frame = (now: number) => {
-      const dt = Math.min(64, now - last);
+      // Real elapsed time, so a slow device does not play the scene in slow motion. Capped for a tab that was away.
+      const dt = Math.min(250, now - last);
       last = now;
-      const ease = reduce ? 1 : 1 - Math.pow(0.02, (dt / 1000) * 1.4);
+      // If frames stay slow, draw the suns at a lower resolution instead of letting the page stutter.
+      slowFrames = dt > 28 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      if (slowFrames > 40 && quality > 0.55) {
+        quality -= 0.2;
+        slowFrames = 0;
+      }
+      const ease = reduce ? 1 : 1 - Math.pow(0.02, (dt / 1000) * 2.2);
       (Object.keys(S) as (keyof typeof S)[]).forEach((k) => {
         // Reduced motion: no scroll-driven scene. The sunrise holds one still frame (sun up, second line), the apply sun is full.
         const t = reduce ? (k === "dawn" ? 0.72 : 1) : target(scenes[k]);
@@ -141,10 +166,11 @@ export default function HomeExperience() {
       const big = $("bigSun");
       big.style.transform = `translate(-50%, ${73 - p * 80 - exE * 70}%)`;
       big.style.opacity = String(1 - exE);
-      if (heroSun && onScreen(scenes.dawn)) heroSun.draw(time, big.clientWidth * 0.5 * 0.714, window.innerWidth < 820 ? 1 : 1.25);
+      if (heroSun && onScreen(scenes.dawn)) heroSun.draw(time, big.clientWidth * 0.5 * 0.714, (window.innerWidth < 820 ? 1 : 1.25) * quality);
       // The sky is fully dark by the time the scene unpins, so no edge shows against the creed.
       $("sky").style.opacity = String(clamp(p * 1.3) * (1 - ex));
       $("lockup").style.opacity = String(1 - clamp(p * 6));
+      $("tagline").style.opacity = String(1 - clamp(p * 6));
       $("cue").style.opacity = String(1 - clamp(p * 8));
       // Skip stays until the scene is nearly over, then gets out of the way.
       const skip = $("skip");
@@ -152,16 +178,24 @@ export default function HomeExperience() {
       skip.style.opacity = String(skipOn);
       skip.style.pointerEvents = skipOn > 0.2 ? "auto" : "none";
       if (onScreen(scenes.dawn)) {
-      // A fast flick must not take the first line away before it can be read: once it is up it stays
-      // for a minimum time, and the second line waits for it to fade.
-      const inOne = p > 0.07 && p < 0.44;
+      // The lines follow where the page actually is, not the eased value the sun uses: text that lags the
+      // scroll reads as broken. Each line comes in whole (the words stagger in CSS), so a sentence never
+      // stops half shown. A fast flick must not take the first line away before it can be read: once it is
+      // up it stays for a minimum time, and the second line waits for it to fade.
+      const tp = reduce ? p : target(scenes.dawn);
+      const inOne = tp > 0.07 && tp < 0.44;
       if (inOne && !oneSince) oneSince = now;
-      if (p <= 0.07) oneSince = 0;
-      const hold = !reduce && p >= 0.44 && oneSince > 0 && now - oneSince < 1700;
-      if (inOne || hold) oneGone = now + 450;
-      line1.forEach((w, i) => w.classList.toggle("on", hold || (p > 0.07 + i * 0.03 && p < 0.44)));
+      if (tp <= 0.07) oneSince = 0;
+      const hold = !reduce && tp >= 0.44 && oneSince > 0 && now - oneSince < 1300;
+      if (inOne || hold) oneGone = now + 220;
+      const oneOn = inOne || hold;
       // The second line stays up and scrolls away with the scene, so the screen is never empty before the creed.
-      line2.forEach((w, i) => w.classList.toggle("on", p > 0.5 + i * 0.03 && (reduce || now >= oneGone)));
+      const twoOn = tp > 0.47 && (reduce || now >= oneGone);
+      // Past its range the first line leaves upward, the way the page is moving, and the second rises into
+      // its place: one sequence, instead of a line that drops away and another that turns up later.
+      $("line1").classList.toggle("out", tp >= 0.44);
+      line1.forEach((w) => w.classList.toggle("on", oneOn));
+      line2.forEach((w) => w.classList.toggle("on", twoOn));
       }
 
       // 2–4. Creed, numbers and timeline are still: each appears once when it scrolls into view.
@@ -181,7 +215,7 @@ export default function HomeExperience() {
         const e = clamp(ap / 0.7);
         const s = e * e * (3 - 2 * e);
         const rpx = Math.min(w, h) * 0.06 + (Math.hypot(w, h) * 0.56 - Math.min(w, h) * 0.06) * s;
-        if (applySun) applySun.draw(time + 11, rpx, 1);
+        if (applySun) applySun.draw(time + 11, rpx, quality);
         else cv.style.transform = `scale(${0.2 + e * 5.6})`;
       }
       $("applyCopy").classList.toggle("on", ap > 0.6);
@@ -228,6 +262,7 @@ export default function HomeExperience() {
             <i className="sun" />
             <b>FOUNDERS HUB</b>
           </div>
+          <p className="tagline" id="tagline">Norway’s home for founders building world-class companies.</p>
           <div className="cue" id="cue">
             <span />
           </div>
@@ -244,16 +279,16 @@ export default function HomeExperience() {
             Skip intro ↓
           </button>
           <h1 className="line" id="line1" aria-label="Norway has built industries before.">
-            {LINE_ONE.map((w) => (
+            {LINE_ONE.map((w, i) => (
               <span key={w}>
-                <span className="w">{w === "industries" ? <em>{w}</em> : w}</span>{" "}
+                <span className="w" style={{ "--i": i } as React.CSSProperties}>{w === "industries" ? <em>{w}</em> : w}</span>{" "}
               </span>
             ))}
           </h1>
           <h1 className="line" id="line2" aria-label="The next one is rising now.">
-            {LINE_TWO.map((w) => (
+            {LINE_TWO.map((w, i) => (
               <span key={w}>
-                <span className="w">{w}</span>{" "}
+                <span className="w" style={{ "--i": i } as React.CSSProperties}>{w}</span>{" "}
               </span>
             ))}
           </h1>
@@ -282,6 +317,21 @@ export default function HomeExperience() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Why here */}
+      <section className="scene" id="why">
+        <div className="wrap reveal" data-once>
+          <span className="mono why-label">Why here</span>
+          <ul className="why">
+            {WHY.map((w) => (
+              <li key={w.title}>
+                <h3>{w.title}</h3>
+                <p>{w.body}</p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
