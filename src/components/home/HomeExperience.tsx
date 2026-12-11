@@ -13,8 +13,6 @@ const CREED_BODY =
   "AI is rewriting every industry. Twenty-five of Norway’s most ambitious founders share one floor at Youngstorget to build what comes next. When one of them makes it,";
 const CREED_ACCENT = "all of us move forward.";
 
-const LINE_ONE = ["Norway", "has", "built", "industries", "before."];
-const LINE_TWO = ["The", "next", "one", "is", "rising", "now."];
 
 const MILESTONES: {
   when: string;
@@ -127,14 +125,11 @@ export default function HomeExperience() {
     // Suns
     const heroSun = makeSun($<HTMLCanvasElement>("bigSun"));
     const applySun = makeSun($<HTMLCanvasElement>("applySun"));
-    const line1 = Array.from($("line1").querySelectorAll(".w"));
-    const line2 = Array.from($("line2").querySelectorAll(".w"));
+
     const scenes = { dawn: $("dawn"), apply: $("apply") };
     const S = { dawn: 0, apply: 0 };
     const once = Array.from(el.querySelectorAll("[data-once]"));
     let last = performance.now();
-    let oneSince = 0;
-    let oneGone = 0;
     let raf = 0;
     let slowFrames = 0;
     let quality = 1;
@@ -177,27 +172,6 @@ export default function HomeExperience() {
       const skipOn = 1 - clamp((p - 0.82) / 0.1);
       skip.style.opacity = String(skipOn);
       skip.style.pointerEvents = skipOn > 0.2 ? "auto" : "none";
-      if (onScreen(scenes.dawn)) {
-      // The lines follow where the page actually is, not the eased value the sun uses: text that lags the
-      // scroll reads as broken. Each line comes in whole (the words stagger in CSS), so a sentence never
-      // stops half shown. A fast flick must not take the first line away before it can be read: once it is
-      // up it stays for a minimum time, and the second line waits for it to fade.
-      const tp = reduce ? p : target(scenes.dawn);
-      const inOne = tp > 0.07 && tp < 0.44;
-      if (inOne && !oneSince) oneSince = now;
-      if (tp <= 0.07) oneSince = 0;
-      const hold = !reduce && tp >= 0.44 && oneSince > 0 && now - oneSince < 1300;
-      if (inOne || hold) oneGone = now + 220;
-      const oneOn = inOne || hold;
-      // The second line stays up and scrolls away with the scene, so the screen is never empty before the creed.
-      const twoOn = tp > 0.47 && (reduce || now >= oneGone);
-      // Past its range the first line leaves upward, the way the page is moving, and the second rises into
-      // its place: one sequence, instead of a line that drops away and another that turns up later.
-      $("line1").classList.toggle("out", tp >= 0.44);
-      line1.forEach((w) => w.classList.toggle("on", oneOn));
-      line2.forEach((w) => w.classList.toggle("on", twoOn));
-      }
-
       // 2–4. Creed, numbers and timeline are still: each appears once when it scrolls into view.
       for (let i = once.length - 1; i >= 0; i--) {
         if (reduce || once[i].getBoundingClientRect().top < window.innerHeight * 0.84) {
@@ -262,7 +236,7 @@ export default function HomeExperience() {
             <i className="sun" />
             <b>FOUNDERS HUB</b>
           </div>
-          <p className="tagline" id="tagline">Norway’s home for founders building world-class companies.</p>
+          <h1 className="tagline" id="tagline">Norway’s home for founders building world-class companies.</h1>
           <div className="cue" id="cue">
             <span />
           </div>
@@ -278,20 +252,6 @@ export default function HomeExperience() {
           >
             Skip intro ↓
           </button>
-          <h1 className="line" id="line1" aria-label="Norway has built industries before.">
-            {LINE_ONE.map((w, i) => (
-              <span key={w}>
-                <span className="w" style={{ "--i": i } as React.CSSProperties}>{w === "industries" ? <em>{w}</em> : w}</span>{" "}
-              </span>
-            ))}
-          </h1>
-          <h1 className="line" id="line2" aria-label="The next one is rising now.">
-            {LINE_TWO.map((w, i) => (
-              <span key={w}>
-                <span className="w" style={{ "--i": i } as React.CSSProperties}>{w}</span>{" "}
-              </span>
-            ))}
-          </h1>
         </div>
       </section>
 
