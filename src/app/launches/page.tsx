@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- video stills come straight from where each video is hosted */
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import SitePage from "@/components/site/SitePage";
 import { LAUNCHES } from "@/content/launches";
@@ -44,6 +45,17 @@ export default function LaunchesPage() {
             <p>{l.what}</p>
           </li>
         ))}
+        <li className="yours">
+          <Link className="frame" href="/apply" aria-label="Apply for a seat at Founders Hub">
+            <span className="name">Your company</span>
+          </Link>
+          <div className="meta mono">
+            <span>Apply →</span>
+            <span>Next</span>
+          </div>
+          <h2>Your launch here.</h2>
+          <p>The next one is built on the floor at Youngstorget.</p>
+        </li>
       </ul>
     </SitePage>
   );

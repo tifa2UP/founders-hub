@@ -11,6 +11,10 @@ export const FAQ: Faq[] = [
     link: { label: "Hear Anders and Trond on why they started it (podcast, in Norwegian)", href: "https://open.spotify.com/episode/7EjPjdmNLCJydl0gH4rB0d" },
   },
   {
+    q: "How is Founders Hub different?",
+    a: "It is small on purpose: 25 seats on one floor, so everyone knows what everyone else is building. We take no equity, and a desk costs 1,500 kr a month. Most of all it is the culture: the bar is high, and the founders here push each other every day.",
+  },
+  {
     q: "Who is it for?",
     a: "Founders building very ambitious companies, in any industry. AI is opening up new ground in all of them, so many of the founders here build with it, but it is not a requirement.",
   },

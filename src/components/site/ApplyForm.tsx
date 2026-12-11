@@ -117,6 +117,7 @@ export default function ApplyForm() {
 
       <fieldset className="tracks" disabled={submitting}>
         <legend className="mono">Apply as</legend>
+        <span className="mono track-status">Applications open</span>
         <label className={`track main${track === "resident" ? " on" : ""}`}>
           <input type="radio" name="track" value="resident" checked={track === "resident"} onChange={() => setTrack("resident")} />
           <span className="q">Resident</span>
