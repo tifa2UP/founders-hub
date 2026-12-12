@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.founder-hub.com"),
   title: {
-    default: "Founders Hub Oslo — Olympiatoppen for founders",
+    default: "Founders Hub Oslo — Norway’s home for ambitious founders",
     template: "%s | Founders Hub Oslo",
   },
   description:
