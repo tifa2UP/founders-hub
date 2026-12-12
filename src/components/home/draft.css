@@ -14,17 +14,12 @@
 @keyframes d-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .fh-draft .d-btn{display:inline-flex;align-items:center;gap:12px;background:var(--paper);color:#0A0A0A;padding:15px 28px;border-radius:999px;font-size:15px;transition:transform .25s,box-shadow .25s}
 .fh-draft .d-btn:hover{transform:translateY(-2px);box-shadow:0 10px 40px rgba(251,138,34,.35)}
-.fh-draft .d-link{color:rgba(242,239,234,.7);border-bottom:1px solid var(--line-strong);padding-bottom:3px;transition:color .25s,border-color .25s}
-.fh-draft .d-link:hover{color:var(--paper);border-color:var(--paper)}
 
 @media (prefers-reduced-motion:reduce){
   .fh-draft .d-sun, .fh-draft .d-hero h1, .fh-draft .d-offer, .fh-draft .d-actions{animation:none}
 }
 
 /* The partner invitation: one quiet row under the logos of those who already are. */
-.fh-draft .d-partner p{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;line-height:1.8;color:var(--muted);max-width:74ch}
-.fh-draft .d-partner a{color:var(--paper);border-bottom:1px solid var(--line-strong);padding-bottom:1px;white-space:nowrap;transition:border-color .25s}
-.fh-draft .d-partner a:hover{border-color:var(--paper)}
 
 /* The timeline follows the first screen directly, so it gets more air above than on the homepage. */
 .fh-draft #momentum{padding-top:clamp(70px,12svh,150px)}
