@@ -5,14 +5,13 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import SiteFooter from "../site/SiteFooter";
+import { EMAIL } from "../site/links";
 import { makeSun } from "./sunShader";
 import "./home.css";
+import "./draft.css";
 
-const CREED_LEAD = "Elite athletes have Olympiatoppen. Founders have this.";
-const CREED_BODY =
-  "AI is rewriting every industry. Twenty-five of Norway’s most ambitious founders share one floor at Youngstorget to build what comes next. When one of them makes it,";
-const CREED_ACCENT = "all of us move forward.";
-
+// A draft of a calmer homepage. The first screen stands still and says what this is, the companies
+// come straight after, and the offer is gathered in one place. The rest is the homepage as it is.
 
 const MILESTONES: {
   when: string;
@@ -70,12 +69,6 @@ const PARTNERS = [
   { name: "Mesh Community", href: "https://www.meshcommunity.com", src: "/brand/partner-mesh.png" },
 ];
 
-const FACTS = [
-  { n: "25", label: "seats on one floor" },
-  { n: "3", label: "companies into Y Combinator in the first year" },
-  { n: "0%", label: "equity taken" },
-];
-
 // Why a founder should choose this place. Three reasons, said plainly.
 const WHY = [
   {
@@ -126,7 +119,7 @@ export default function HomeExperience() {
     const heroSun = makeSun($<HTMLCanvasElement>("bigSun"));
     const applySun = makeSun($<HTMLCanvasElement>("applySun"));
 
-    const scenes = { dawn: $("dawn"), apply: $("apply") };
+    const scenes = { dawn: $("hero"), apply: $("apply") };
     const S = { dawn: 0, apply: 0 };
     const once = Array.from(el.querySelectorAll("[data-once]"));
     let last = performance.now();
@@ -150,28 +143,14 @@ export default function HomeExperience() {
         const t = reduce ? (k === "dawn" ? 0.72 : 1) : target(scenes[k]);
         S[k] = Number.isFinite(S[k]) ? S[k] + (t - S[k]) * ease : t;
       });
-      const time = reduce ? 20 : now / 1000;
+      // The draft runs the sun faster than the homepage, so the surface visibly turns and flows.
+      const time = reduce ? 20 : (now / 1000) * 2.6;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       $("progress").style.width = `${(window.scrollY / max) * 100}%`;
 
-      // 1. Sunrise: the sun climbs, then rises out of frame into the creed
-      const p = S.dawn;
-      const ex = clamp((Math.max(p, reduce ? 0 : target(scenes.dawn)) - 0.76) / 0.22);
-      const exE = ex * ex;
+      // 1. First screen: the sun stands still on the horizon. Only its surface moves.
       const big = $("bigSun");
-      big.style.transform = `translate(-50%, ${73 - p * 80 - exE * 70}%)`;
-      big.style.opacity = String(1 - exE);
       if (heroSun && onScreen(scenes.dawn)) heroSun.draw(time, big.clientWidth * 0.5 * 0.714, (window.innerWidth < 820 ? 1 : 1.25) * quality);
-      // The sky is fully dark by the time the scene unpins, so no edge shows against the creed.
-      $("sky").style.opacity = String(clamp(p * 1.3) * (1 - ex));
-      $("lockup").style.opacity = String(1 - clamp(p * 6));
-      $("tagline").style.opacity = String(1 - clamp(p * 6));
-      $("cue").style.opacity = String(1 - clamp(p * 8));
-      // Skip stays until the scene is nearly over, then gets out of the way.
-      const skip = $("skip");
-      const skipOn = 1 - clamp((p - 0.82) / 0.1);
-      skip.style.opacity = String(skipOn);
-      skip.style.pointerEvents = skipOn > 0.2 ? "auto" : "none";
       // 2–4. Creed, numbers and timeline are still: each appears once when it scrolls into view.
       for (let i = once.length - 1; i >= 0; i--) {
         if (reduce || once[i].getBoundingClientRect().top < window.innerHeight * 0.84) {
@@ -205,10 +184,10 @@ export default function HomeExperience() {
   }, []);
 
   return (
-    <div className="fh-home" ref={root}>
+    <div className="fh-home fh-draft" ref={root}>
       <div className="progress" id="progress" />
       <header className="nav">
-        <a href="#top" className="brand">
+        <a href="#hero" className="brand">
           <b>FOUNDERS HUB</b>
         </a>
         <ul className="mono">
@@ -227,77 +206,28 @@ export default function HomeExperience() {
         </ul>
       </header>
 
-      {/* 1. Sunrise */}
-      <section className="scene" id="dawn">
-        <div className="pin" id="top">
-          <div className="sky" id="sky" />
-          <canvas className="big-sun" id="bigSun" aria-hidden="true" />
-          <div className="lockup" id="lockup">
-            <i className="sun" />
-            <b>FOUNDERS HUB</b>
+      {/* 1. First screen: what this is, the offer, and the way in */}
+      <section className="scene d-hero" id="hero">
+        <div className="d-sky" aria-hidden="true" />
+        <div className="d-hero-copy">
+          <canvas className="d-sun" id="bigSun" aria-hidden="true" />
+          <h1>FOUNDERS HUB</h1>
+          <p className="d-offer">One floor in Oslo for 25 founders building world-class companies. We take no equity.</p>
+          <div className="d-actions">
+            <Link className="d-btn" href="/apply">
+              Apply <span>→</span>
+            </Link>
+            <a className="mono d-link" href="#back">
+              Become a partner ↓
+            </a>
           </div>
-          <h1 className="tagline" id="tagline">Norway’s home for founders building world-class companies.</h1>
-          <div className="cue" id="cue">
-            <span />
-          </div>
-          <button
-            type="button"
-            className="mono skip"
-            id="skip"
-            onClick={() =>
-              document.getElementById("creed")?.scrollIntoView({
-                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-              })
-            }
-          >
-            Skip intro ↓
-          </button>
-        </div>
-      </section>
-
-      {/* 2. Creed */}
-      <section className="scene" id="creed">
-        <div className="afterglow" aria-hidden="true" />
-        <div className="wrap creed-copy reveal" data-once>
-          <p className="creed-lead">{CREED_LEAD}</p>
-          <p className="creed-body">
-            {CREED_BODY} <span className="accent">{CREED_ACCENT}</span>
-          </p>
-        </div>
-      </section>
-
-      {/* 3. The numbers */}
-      <section className="scene" id="facts">
-        <div className="wrap reveal" data-once>
-          <div className="facts">
-            {FACTS.map((f) => (
-              <div key={f.label} className="fact">
-                <p className="n">{f.n}</p>
-                <p className="l">{f.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Why here */}
-      <section className="scene" id="why">
-        <div className="wrap reveal" data-once>
-          <span className="mono why-label">Why here</span>
-          <ul className="why">
-            {WHY.map((w) => (
-              <li key={w.title}>
-                <h3>{w.title}</h3>
-                <p>{w.body}</p>
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
       {/* 4. Momentum: the whole curve on one screen */}
       <section className="scene" id="momentum">
         <div className="wrap">
+          <span className="mono d-tl-label">The first year</span>
           <div className="tl" data-once>
             <svg className="hs" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
               <path className="hs-base" d={HS_PATH} />
@@ -337,6 +267,32 @@ export default function HomeExperience() {
         </div>
       </section>
 
+      {/* Why here, next to the film from the floor */}
+      <section className="scene" id="why">
+        <div className="wrap reveal d-why" data-once>
+          <video
+            className="d-film"
+            src="/media/founders-hub-intro.mp4"
+            poster="/media/founders-hub-intro.jpg"
+            controls
+            playsInline
+            preload="none"
+            aria-label="A walk through Founders Hub"
+          />
+          <div>
+            <span className="mono why-label">Why here</span>
+            <ul className="why">
+              {WHY.map((w) => (
+                <li key={w.title}>
+                  <h3>{w.title}</h3>
+                  <p>{w.body}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
       {/* 5. Build with us */}
       <section className="scene" id="apply">
         <div className="pin">
@@ -352,7 +308,7 @@ export default function HomeExperience() {
       </section>
 
       {/* Credits */}
-      <section className="credits wrap" aria-label="Partners">
+      <section className="credits wrap" id="back" aria-label="Partners">
         <div className="cr-row">
           <span className="mono">Backed by</span>
           <div className="cr-logos big">
@@ -372,6 +328,13 @@ export default function HomeExperience() {
             <img src="/brand/support-anthropic.svg" alt="Anthropic" />
             <img src="/brand/support-aiven.svg" alt="Aiven" />
           </div>
+        </div>
+        <div className="cr-row d-partner">
+          <span className="mono">Partner with us</span>
+          <p>
+            Our partners support the hub, so the founders can focus on building their companies.{" "}
+            <a href={`mailto:${EMAIL}?subject=Partnering%20with%20Founders%20Hub`}>Get in touch →</a>
+          </p>
         </div>
       </section>
 
