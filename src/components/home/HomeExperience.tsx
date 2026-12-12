@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 import SiteFooter from "../site/SiteFooter";
-import { EMAIL } from "../site/links";
 import { makeSun } from "./sunShader";
 import "./home.css";
 import "./draft.css";
@@ -212,14 +211,11 @@ export default function HomeExperience() {
         <div className="d-hero-copy">
           <canvas className="d-sun" id="bigSun" aria-hidden="true" />
           <h1>FOUNDERS HUB</h1>
-          <p className="d-offer">One floor in Oslo for 25 founders building world-class companies. We take no equity.</p>
+          <p className="d-offer">One floor in Oslo for 25 founders building world-class companies.</p>
           <div className="d-actions">
             <Link className="d-btn" href="/apply">
               Apply <span>→</span>
             </Link>
-            <a className="mono d-link" href="#back">
-              Become a partner ↓
-            </a>
           </div>
         </div>
       </section>
@@ -328,13 +324,6 @@ export default function HomeExperience() {
             <img src="/brand/support-anthropic.svg" alt="Anthropic" />
             <img src="/brand/support-aiven.svg" alt="Aiven" />
           </div>
-        </div>
-        <div className="cr-row d-partner">
-          <span className="mono">Partner with us</span>
-          <p>
-            Our partners support the hub, so the founders can focus on building their companies.{" "}
-            <a href={`mailto:${EMAIL}?subject=Partnering%20with%20Founders%20Hub`}>Get in touch →</a>
-          </p>
         </div>
       </section>
 
