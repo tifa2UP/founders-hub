@@ -1,0 +1,56 @@
+/* Draft homepage. Only what differs from the homepage; everything is scoped to .fh-draft. */
+
+/* First screen: one claim, the offer and the way in. The sun stands still on the horizon. */
+.fh-draft .d-hero{min-height:100svh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.fh-draft .d-sky{position:absolute;inset:0;background:radial-gradient(60% 46% at 50% 34%, rgba(251,120,34,.3), rgba(249,67,26,.09) 48%, transparent 76%)}
+/* The whole sun, standing over the words. The canvas is wider than the disc to hold its glow, so it is pulled in with negative margins. */
+.fh-draft .d-sun{display:block;width:min(50svh,96vw);aspect-ratio:1;margin-block:-5svh -4svh;animation:d-rise 2.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes d-rise{from{transform:translateY(26px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+.fh-draft .d-hero-copy{position:relative;z-index:2;width:100%;padding:clamp(60px,8svh,84px) var(--gutter) clamp(24px,4svh,48px);display:flex;flex-direction:column;align-items:center;text-align:center}
+/* The headline is the wordmark, and the live sun above it stands in for the sun in the logo. */
+.fh-draft .d-hero h1{font-family:var(--mono);font-weight:700;font-size:clamp(34px,6.2vw,92px);line-height:1;letter-spacing:.01em;white-space:nowrap;animation:d-in .9s .15s cubic-bezier(.2,.7,.2,1) both}
+.fh-draft .d-offer{margin-top:clamp(20px,2.4vw,34px);font-size:clamp(16px,1.45vw,22px);line-height:1.45;color:#CFC8BE;max-width:44ch;text-wrap:balance;animation:d-in .9s .3s cubic-bezier(.2,.7,.2,1) both}
+.fh-draft .d-actions{margin-top:clamp(22px,2.6vw,36px);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:18px 28px;animation:d-in .9s .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes d-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.fh-draft .d-btn{display:inline-flex;align-items:center;gap:12px;background:var(--paper);color:#0A0A0A;padding:15px 28px;border-radius:999px;font-size:15px;transition:transform .25s,box-shadow .25s}
+.fh-draft .d-btn:hover{transform:translateY(-2px);box-shadow:0 10px 40px rgba(251,138,34,.35)}
+.fh-draft .d-link{color:rgba(242,239,234,.7);border-bottom:1px solid var(--line-strong);padding-bottom:3px;transition:color .25s,border-color .25s}
+.fh-draft .d-link:hover{color:var(--paper);border-color:var(--paper)}
+
+@media (prefers-reduced-motion:reduce){
+  .fh-draft .d-sun, .fh-draft .d-hero h1, .fh-draft .d-offer, .fh-draft .d-actions{animation:none}
+}
+
+/* The partner invitation: one quiet row under the logos of those who already are. */
+.fh-draft .d-partner p{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;line-height:1.8;color:var(--muted);max-width:74ch}
+.fh-draft .d-partner a{color:var(--paper);border-bottom:1px solid var(--line-strong);padding-bottom:1px;white-space:nowrap;transition:border-color .25s}
+.fh-draft .d-partner a:hover{border-color:var(--paper)}
+
+/* The timeline follows the first screen directly, so it gets more air above than on the homepage. */
+.fh-draft #momentum{padding-top:clamp(70px,12svh,150px)}
+
+/* Why here sits beside the film, so the people and the reasons are read together. */
+.fh-draft .d-why{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(28px,5vw,88px);align-items:center}
+.fh-draft .d-film{display:block;width:100%;max-width:400px;max-height:82svh;aspect-ratio:9/16;object-fit:cover;justify-self:center;border-radius:10px;border:1px solid var(--line);background:#0d0c0b}
+.fh-draft .d-why .why li{grid-template-columns:1fr;gap:12px}
+@media (max-width:820px){
+  .fh-draft .d-why{grid-template-columns:1fr}
+  .fh-draft .d-film{max-width:320px}
+}
+
+/* On a phone the timeline is a list, not a curve. Here it is tightened so the whole year fits on about one
+   screen: date and source share a line, the title sits under them, and the extra notes are left out. */
+.fh-draft .d-tl-label{display:none;color:var(--muted);margin-bottom:26px}
+@media (max-width:1000px){
+  .fh-draft .d-tl-label{display:block}
+  .fh-draft #momentum{padding-block:clamp(56px,9svh,90px) 5svh}
+  .fh-draft #why{padding-top:5svh}
+  .fh-draft .tl .ms{display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:baseline;padding:0 0 22px}
+  .fh-draft .tl .ms .when{grid-column:1;grid-row:1}
+  .fh-draft .tl .ms .src{grid-column:2;grid-row:1;margin-top:0;font-size:10px}
+  .fh-draft .tl .ms h3{grid-column:1 / -1;grid-row:2;margin-top:6px;font-size:22px}
+  .fh-draft .tl .ms p{display:none}
+  .fh-draft .tl .ms.you{padding-bottom:0}
+  .fh-draft .tl .ms.you h3{font-size:44px;margin-top:2px}
+  .fh-draft .tl-more{margin-top:28px}
+}
