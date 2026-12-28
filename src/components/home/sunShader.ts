@@ -2,7 +2,7 @@
 // One instance per canvas; returns null when WebGL is unavailable so callers can fall back.
 
 const FRAG = `precision highp float;
-uniform vec2 uRes; uniform vec2 uC; uniform float uR; uniform float uT;
+uniform vec2 uRes; uniform vec2 uC; uniform float uR; uniform float uT; uniform float uK;
 float h(vec3 p){ p=fract(p*0.3183099+.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float n(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
   return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),
@@ -38,9 +38,27 @@ void main(){
   prom*=detail;
   // Spicules: a ragged fringe of fine jets right at the limb.
   float spic=exp(-d*(34.+60.*ray))*(.4+.6*ray)*.5*detail;
-  float rim=exp(-d*(24.+20.*fine))*.42;
+  // Realistic look: next to the disc the corona is faint, so the halo and the bright outline are turned well down.
+  float rim=exp(-d*(24.+20.*fine))*.42*(1.-.82*uK);
+  glow*=1.-.5*uK;
   vec3 ccol=mix(hot,core,clamp(d*2.6,0.,1.))*glow+mix(gold,core,clamp(d*7.,0.,1.))*prom*.75+hot*(rim+spic);
   vec4 cor=vec4(ccol,clamp(glow+prom*.75+rim+spic,0.,1.))*fade;
+  if(uK>.5){
+    // Realistic corona, after eclipse photographs: straight rays that follow the angle around the disc, long
+    // in some directions and short in others, with fine striation, and slow waves of heat moving outward.
+    // The prominences are red and thread-like, and a thin red fringe sits right at the limb.
+    float a1=fbm(vec3(dir*1.6,uT*.03));
+    float a2=n(vec3(dir*9.,uT*.05+3.));
+    float a3=n(vec3(dir*38.,uT*.08+7.));
+    float reach=smoothstep(.35,.75,a1);
+    float wave=n(vec3(dir*6.,d*9.-uT*.3));
+    float kc=exp(-d*(12.-9.*reach))*(.3+.7*a2)*(.55+.45*a3*detail)*(.8+.4*wave)*.5+exp(-d*16.)*.22;
+    vec3 kcol=mix(vec3(1.,.84,.6),vec3(.95,.38,.12),clamp(d*3.,0.,1.));
+    vec3 pcol=mix(vec3(1.,.5,.22),vec3(.85,.14,.05),clamp(d*8.,0.,1.));
+    float pr=prom*(.3+.7*fil2)*.95;
+    float sp=spic*1.2;
+    cor=vec4(kcol*kc+pcol*pr+vec3(1.,.42,.16)*sp+vec3(1.,.8,.55)*rim,clamp(kc+pr+sp+rim,0.,1.))*fade;
+  }
 
   if(r<1.){
     float z=sqrt(1.-r*r); vec3 p0=vec3(uv,z); float ra=uT*.045, cr=cos(ra), sr=sin(ra);
@@ -84,6 +102,32 @@ void main(){
     col=mix(col,col*vec3(.6,.45,.42),pen*.75);
     col=mix(col,vec3(.17,.04,.02),umb*.85);
     col+=hot*pow(1.-z,7.)*.3;
+    if(uK>.5){
+      // Realistic look, after photographs of the sun in red light: a fine grain over the whole disc, a soft
+      // mottled network, bright patches around the active regions, a few dark filaments, and a limb that
+      // falls off to deep red.
+      vec2 g1=cell(p*52.+w*2.+vec3(0.,0.,uT*.12));
+      float gr=smoothstep(0.,.32,g1.y)*(1.-.5*smoothstep(.2,.9,g1.x));
+      float fineMix=smoothstep(150.,420.,uR);
+      if(fineMix>0.){
+        vec2 g2=cell(p*118.+w*4.+vec3(0.,0.,uT*.2));
+        gr=mix(gr,gr*.6+smoothstep(0.,.3,g2.y)*.4,fineMix);
+      }
+      float mott=fbm(q*2.6+w*1.2+vec3(t,0.,-t))*.6+fbm(q*7.+vec3(0.,t*1.5,0.))*.4;
+      float ar=smoothstep(.5,.75,n(p*1.7+7.3))*belt;
+      float pl=smoothstep(.5,.8,fbm(p*14.+w*3.+vec3(t*2.,0.,0.)))*ar;
+      float dk=pow(1.-abs(2.*n(p*4.6+w*2.4)-1.),22.)*smoothstep(.56,.7,fbm(q*.8+5.))*smoothstep(.42,.62,n(p*7.+11.));
+      float T=.48+.2*(gr-.5)*detail+.56*(mott-.5)+.5*pl*detail-.28*dk*detail;
+      vec3 k0=vec3(.36,.05,.01), k1=vec3(.86,.26,.04), k2=vec3(1.,.56,.12), k3=vec3(1.,.86,.52), k4=vec3(1.,.97,.86);
+      vec3 rc=mix(k0,k1,smoothstep(0.,.35,T));
+      rc=mix(rc,k2,smoothstep(.3,.6,T));
+      rc=mix(rc,k3,smoothstep(.6,.85,T));
+      rc=mix(rc,k4,smoothstep(.85,1.1,T));
+      rc*=.22+.78*pow(z,.62);
+      rc=mix(rc,rc*vec3(1.,.72,.55),(1.-z)*.6);
+      rc=mix(rc,rc*vec3(.55,.4,.36),pen*.8);
+      col=mix(rc,vec3(.08,.02,.01),umb*.92);
+    }
     float aa=smoothstep(1.,1.-1.5/uR,r);
     gl_FragColor=vec4(col,1.)*aa+cor*(1.-aa);
   } else {
@@ -97,7 +141,7 @@ export type Sun = {
   draw: (time: number, radiusPx: number, maxDpr?: number) => void;
 };
 
-export function makeSun(canvas: HTMLCanvasElement): Sun | null {
+export function makeSun(canvas: HTMLCanvasElement, opts: { real?: boolean } = {}): Sun | null {
   let gl: WebGLRenderingContext | null = null;
   try {
     gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
@@ -134,6 +178,8 @@ export function makeSun(canvas: HTMLCanvasElement): Sun | null {
   const uC = ctx.getUniformLocation(program, "uC");
   const uR = ctx.getUniformLocation(program, "uR");
   const uT = ctx.getUniformLocation(program, "uT");
+  // 1 = the more realistic look: the sun as it looks in a photograph, with a fine grain, a dark limb and a faint corona.
+  ctx.uniform1f(ctx.getUniformLocation(program, "uK"), opts.real ? 1 : 0);
   ctx.enable(ctx.BLEND);
   ctx.blendFunc(ctx.ONE, ctx.ONE_MINUS_SRC_ALPHA);
 
