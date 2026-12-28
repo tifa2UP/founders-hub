@@ -1,333 +1,211 @@
-/* eslint-disable @next/next/no-img-element -- partner logos are small, pre-sized brand assets sized by CSS height */
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import SiteFooter from "../site/SiteFooter";
+import { EMAIL, LINKEDIN } from "../site/links";
 import { makeSun } from "./sunShader";
 import "./home.css";
-import "./draft.css";
+import "./onescreen.css";
 
-// A draft of a calmer homepage. The first screen stands still and says what this is, the companies
-// come straight after, and the offer is gathered in one place. The rest is the homepage as it is.
+// The homepage: one still screen that never scrolls: the sun as the only object, the name,
+// and the first year as a plain list where every line links to its source. The film opens on top.
 
-const MILESTONES: {
-  when: string;
-  title: string;
-  note?: string;
-  source?: { label: string; href: string };
-  you?: boolean;
-}[] = [
+const YEAR: { when: string; title: string; href: string }[] = [
   {
     when: "Jan 2026",
     title: "The doors open.",
-    source: {
-      label: "Finansavisen",
-      href: "https://www.finansavisen.no/teknologi/2025/11/15/8306979/anders-mjaseth-og-trond-hauga-vil-skape-olympiatoppen-for-gruendere-gjennom-den-nye-satsingen-founders-hub",
-    },
+    href: "https://www.finansavisen.no/teknologi/2025/11/15/8306979/anders-mjaseth-og-trond-hauga-vil-skape-olympiatoppen-for-gruendere-gjennom-den-nye-satsingen-founders-hub",
   },
-  {
-    when: "Spring 2026",
-    title: "Ara into Y Combinator.",
-    source: { label: "Y Combinator", href: "https://www.ycombinator.com/companies/reason-machines" },
-  },
-  {
-    when: "Summer 2026",
-    title: "Audun into Y Combinator.",
-    source: { label: "Y Combinator", href: "https://www.ycombinator.com/companies/audun" },
-  },
+  { when: "2026", title: "Three companies into Y Combinator.", href: "/launches" },
   {
     when: "Sep 2026",
     title: "Benford raises €5M.",
-    note: "Led by firstminute capital, with Global Founders Capital and Sondo.",
-    source: {
-      label: "Tech.eu",
-      href: "https://tech.eu/2026/09/22/benford-raises-eur5m-to-rebuild-financial-audit-from-the-ground-up/",
-    },
+    href: "https://tech.eu/2026/09/22/benford-raises-eur5m-to-rebuild-financial-audit-from-the-ground-up/",
   },
-  {
-    when: "Autumn 2026",
-    title: "Native into Y Combinator.",
-    source: { label: "Nordic 9", href: "https://nordic9.com/news/native-norway-joined-y-combinator-fall-2026/" },
-  },
-  {
-    when: "Nov 2026",
-    title: "Norway’s first physical AI hackathon.",
-    note: "With Anthropic and Atech.",
-    source: { label: "Read the story", href: "/news/first-physical-ai-hackathon" },
-  },
-  { when: "Next", title: "You", you: true },
+  { when: "Nov 2026", title: "Norway’s first physical AI hackathon.", href: "/news/first-physical-ai-hackathon" },
 ];
 
-const PARTNERS = [
-  { name: "DNB", href: "https://www.dnb.no", src: "/brand/partner-dnb.png", className: "dnb" },
-  { name: "Verdane", href: "https://www.verdane.com", src: "/brand/partner-verdane.png" },
-  { name: "Knowit", href: "https://www.knowit.no", src: "/brand/partner-knowit.png" },
-  { name: "Amesto", href: "https://www.amesto.no", src: "/brand/partner-amesto.png" },
-  { name: "Mesh Community", href: "https://www.meshcommunity.com", src: "/brand/partner-mesh.png" },
-];
-
-// Why a founder should choose this place. Three reasons, said plainly.
-const WHY = [
-  {
-    title: "Small on purpose.",
-    body: "Twenty-five seats on one floor. Everyone knows what everyone else is building, and who to ask.",
-  },
-  {
-    title: "Nothing taken.",
-    body: "We take no equity. A desk costs 1,500 kr a month, and our partners pay for the rest.",
-  },
-  {
-    title: "The bar is high.",
-    body: "Everyone on the floor is building for the world. Sit next to that every day and your own goals get bigger.",
-  },
-];
-
-// The hockey stick: flat for a long time, then steep. Milestones sit on it, evenly spaced,
-// and the curve keeps climbing past the last one.
-const hock = (x: number) => Math.pow(x, 3.2);
-const msX = (i: number) => i / MILESTONES.length;
-const HS_PATH = Array.from({ length: 81 }, (_, i) => {
-  const x = i / 80;
-  return `${i ? "L" : "M"}${(x * 1000).toFixed(1)} ${(1000 - 1000 * hock(x)).toFixed(1)}`;
-}).join("");
-
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const GLYPHS = "_#$*0X/<>-";
 
 export default function HomeExperience() {
   const root = useRef<HTMLDivElement>(null);
+  const [film, setFilm] = useState(false);
 
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const $ = <T extends Element = HTMLElement>(id: string) => el.querySelector(`#${id}`) as T;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const target = (node: Element) => {
-      const r = node.getBoundingClientRect();
-      const span = r.height - window.innerHeight;
-      // A zero-height viewport (hidden tab or panel) would divide by zero and freeze the scenes.
-      return span > 0 ? clamp(-r.top / span) : 0;
-    };
-    const onScreen = (node: Element) => {
-      const r = node.getBoundingClientRect();
-      return r.bottom > 0 && r.top < window.innerHeight;
-    };
+    const screen = el.querySelector<HTMLElement>("#one")!;
+    const sunCanvas = el.querySelector<HTMLCanvasElement>("#oneSun")!;
+    const starCanvas = el.querySelector<HTMLCanvasElement>("#oneStars")!;
+    const sun = makeSun(sunCanvas, { real: true });
 
-    // Suns
-    const heroSun = makeSun($<HTMLCanvasElement>("bigSun"));
-    const applySun = makeSun($<HTMLCanvasElement>("applySun"));
+    // Stars: drawn once per size from a fixed seed, so they sit in the same places on every visit.
+    const stars = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = starCanvas.clientWidth;
+      const h = starCanvas.clientHeight;
+      starCanvas.width = Math.round(w * dpr);
+      starCanvas.height = Math.round(h * dpr);
+      const ctx = starCanvas.getContext("2d");
+      if (!ctx) return;
+      let seed = 20260115;
+      const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+      const count = Math.round((w * h) / 5200);
+      for (let i = 0; i < count; i++) {
+        const big = rnd() > 0.94;
+        ctx.fillStyle = `rgba(242,232,216,${(big ? 0.5 : 0.1) + rnd() * 0.3})`;
+        ctx.beginPath();
+        ctx.arc(rnd() * w * dpr, rnd() * h * dpr, (big ? 1.1 : 0.6) * dpr * (0.6 + rnd() * 0.6), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+    stars();
+    window.addEventListener("resize", stars);
 
-    const scenes = { dawn: $("hero"), apply: $("apply") };
-    const S = { dawn: 0, apply: 0 };
-    const once = Array.from(el.querySelectorAll("[data-once]"));
-    let last = performance.now();
+    // Each line is typed in from left to right, with a few loose characters running ahead of it.
+    const t0 = performance.now();
+    const lines = reduce
+      ? []
+      : Array.from(el.querySelectorAll<HTMLElement>("[data-type]")).map((node, i) => ({
+          node,
+          text: node.textContent ?? "",
+          start: t0 + 150 + i * 140,
+          dur: 420 + (node.textContent ?? "").length * 16,
+        }));
+
     let raf = 0;
-    let slowFrames = 0;
+    let last = performance.now();
+    let slow = 0;
     let quality = 1;
-
     const frame = (now: number) => {
-      // Real elapsed time, so a slow device does not play the scene in slow motion. Capped for a tab that was away.
       const dt = Math.min(250, now - last);
       last = now;
-      // If frames stay slow, draw the suns at a lower resolution instead of letting the page stutter.
-      slowFrames = dt > 28 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
-      if (slowFrames > 40 && quality > 0.55) {
+      // If frames stay slow, draw the sun at a lower resolution instead of letting the page stutter.
+      slow = dt > 28 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 40 && quality > 0.55) {
         quality -= 0.2;
-        slowFrames = 0;
+        slow = 0;
       }
-      const ease = reduce ? 1 : 1 - Math.pow(0.02, (dt / 1000) * 2.2);
-      (Object.keys(S) as (keyof typeof S)[]).forEach((k) => {
-        // Reduced motion: no scroll-driven scene. The sunrise holds one still frame (sun up, second line), the apply sun is full.
-        const t = reduce ? (k === "dawn" ? 0.72 : 1) : target(scenes[k]);
-        S[k] = Number.isFinite(S[k]) ? S[k] + (t - S[k]) * ease : t;
-      });
-      // The draft runs the sun faster than the homepage, so the surface visibly turns and flows.
-      const time = reduce ? 20 : (now / 1000) * 2.6;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      $("progress").style.width = `${(window.scrollY / max) * 100}%`;
+      if (screen.getBoundingClientRect().bottom > 0) {
+        if (sun) sun.draw(reduce ? 20 : (now / 1000) * 2.6, sunCanvas.clientWidth * 0.5 * 0.714, 1.25 * quality);
+      }
 
-      // 1. First screen: the sun stands still on the horizon. Only its surface moves.
-      const big = $("bigSun");
-      if (heroSun && onScreen(scenes.dawn)) heroSun.draw(time, big.clientWidth * 0.5 * 0.714, (window.innerWidth < 820 ? 1 : 1.25) * quality);
-      // 2–4. Creed, numbers and timeline are still: each appears once when it scrolls into view.
-      for (let i = once.length - 1; i >= 0; i--) {
-        if (reduce || once[i].getBoundingClientRect().top < window.innerHeight * 0.84) {
-          once[i].classList.add("on");
-          once.splice(i, 1);
+      for (let i = lines.length - 1; i >= 0; i--) {
+        const l = lines[i];
+        const p = (now - l.start) / l.dur;
+        if (p < 0) continue;
+        if (p >= 1) {
+          l.node.textContent = l.text;
+          lines.splice(i, 1);
+          continue;
         }
+        const shown = Math.floor(p * l.text.length);
+        let tail = "";
+        for (let k = shown; k < Math.min(l.text.length, shown + 5); k++) {
+          tail += l.text[k] === " " ? " " : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        }
+        l.node.textContent = l.text.slice(0, shown) + tail;
       }
-
-      // 5. Build with us: the sun takes the screen
-      const ap = S.apply;
-      if (onScreen(scenes.apply)) {
-        const cv = $<HTMLCanvasElement>("applySun");
-        const w = cv.clientWidth;
-        const h = cv.clientHeight;
-        const e = clamp(ap / 0.7);
-        const s = e * e * (3 - 2 * e);
-        const rpx = Math.min(w, h) * 0.06 + (Math.hypot(w, h) * 0.56 - Math.min(w, h) * 0.06) * s;
-        if (applySun) applySun.draw(time + 11, rpx, quality);
-        else cv.style.transform = `scale(${0.2 + e * 5.6})`;
-      }
-      $("applyCopy").classList.toggle("on", ap > 0.6);
-
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
 
     return () => {
       cancelAnimationFrame(raf);
-      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", stars);
+      lines.forEach((l) => (l.node.textContent = l.text));
     };
   }, []);
 
-  return (
-    <div className="fh-home fh-draft" ref={root}>
-      <div className="progress" id="progress" />
-      <header className="nav">
-        <a href="#hero" className="brand">
-          <b>FOUNDERS HUB</b>
-        </a>
-        <ul className="mono">
-          <li>
-            <Link href="/news">News</Link>
-          </li>
-          <li>
-            <Link href="/launches">Launches</Link>
-          </li>
-          <li>
-            <Link href="/faq">FAQ</Link>
-          </li>
-          <li>
-            <Link href="/apply">Apply</Link>
-          </li>
-        </ul>
-      </header>
+  useEffect(() => {
+    if (!film) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFilm(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [film]);
 
-      {/* 1. First screen: what this is, the offer, and the way in */}
-      <section className="scene d-hero" id="hero">
-        <div className="d-sky" aria-hidden="true" />
-        <div className="d-hero-copy">
-          <canvas className="d-sun" id="bigSun" aria-hidden="true" />
-          <h1>FOUNDERS HUB</h1>
-          <p className="d-offer">One floor in Oslo for 25 founders building world-class companies.</p>
-          <div className="d-actions">
-            <Link className="d-btn" href="/apply">
+  return (
+    <div className="fh-home fh-one" ref={root}>
+      <section className="o-screen" id="one">
+        <canvas className="o-stars" id="oneStars" aria-hidden="true" />
+        <canvas className="o-sun" id="oneSun" aria-hidden="true" />
+
+        <div className="o-main">
+          <h1 className="o-name" data-type>
+            FOUNDERS HUB
+          </h1>
+          <p className="o-what">One floor in Oslo for 25 founders building world-class companies.</p>
+
+          <ol className="o-list">
+            {YEAR.map((m) => {
+              const inner = (
+                <>
+                  <span className="o-when">{m.when}</span>
+                  <span data-type>{m.title}</span>
+                </>
+              );
+              return (
+                <li key={m.title}>
+                  {m.href.startsWith("/") ? (
+                    <Link href={m.href}>{inner}</Link>
+                  ) : (
+                    <a href={m.href} target="_blank" rel="noopener noreferrer">
+                      {inner}
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+            <li className="o-you">
+              <Link href="/apply">
+                <span className="o-when">Next</span>
+                <span data-type>You →</span>
+              </Link>
+            </li>
+          </ol>
+
+          <div className="o-actions">
+            <Link className="o-btn" href="/apply">
               Apply <span>→</span>
             </Link>
+            <button type="button" className="mono o-film" onClick={() => setFilm(true)}>
+              Watch the film
+            </button>
           </div>
+        </div>
+
+        <div className="o-foot">
+          <p className="mono o-backed">Backed by DNB, Verdane, Knowit, Amesto, If and Mesh Community</p>
+          <nav className="mono" aria-label="Site">
+            <Link href="/news">News</Link>
+            <Link href="/launches">Launches</Link>
+            <Link href="/faq">FAQ</Link>
+            <Link href="/members">Members</Link>
+            <a href={LINKEDIN} target="_blank" rel="noopener noreferrer">
+              LinkedIn
+            </a>
+            <a href={`mailto:${EMAIL}`}>Contact</a>
+          </nav>
         </div>
       </section>
 
-      {/* 4. Momentum: the whole curve on one screen */}
-      <section className="scene" id="momentum">
-        <div className="wrap">
-          <span className="mono d-tl-label">The first year</span>
-          <div className="tl" data-once>
-            <svg className="hs" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
-              <path className="hs-base" d={HS_PATH} />
-              <path className="hs-trail" d={HS_PATH} />
-            </svg>
-            <ol>
-              {MILESTONES.map((m, i) => (
-                <li
-                  key={m.when + m.title}
-                  className={`ms${m.you ? " you" : ""}`}
-                  style={{ left: `${msX(i) * 100}%`, top: `${(1 - hock(msX(i))) * 100}%` }}
-                >
-                  <i className="sun pt" aria-hidden="true" />
-                  <span className="mono when">{m.when}</span>
-                  <h3>
-                    {m.title}
-                    {m.you && <i className="sun dot" />}
-                  </h3>
-                  {m.note && <p>{m.note}</p>}
-                  {m.source &&
-                    (m.source.href.startsWith("/") ? (
-                      <Link className="mono src" href={m.source.href}>
-                        {m.source.label} →
-                      </Link>
-                    ) : (
-                      <a className="mono src" href={m.source.href} target="_blank" rel="noopener noreferrer">
-                        {m.source.label} ↗
-                      </a>
-                    ))}
-                </li>
-              ))}
-            </ol>
-          </div>
-          <Link className="mono src tl-more" href="/news">
-            All news →
-          </Link>
-        </div>
-      </section>
-
-      {/* Why here, next to the film from the floor */}
-      <section className="scene" id="why">
-        <div className="wrap reveal d-why" data-once>
+      {film && (
+        <div className="o-modal" role="dialog" aria-modal="true" aria-label="A walk through Founders Hub" onClick={() => setFilm(false)}>
+          <button type="button" className="mono o-close" onClick={() => setFilm(false)}>
+            Close
+          </button>
           <video
-            className="d-film"
             src="/media/founders-hub-intro.mp4"
             poster="/media/founders-hub-intro.jpg"
             controls
+            autoPlay
             playsInline
-            preload="none"
-            aria-label="A walk through Founders Hub"
+            onClick={(e) => e.stopPropagation()}
           />
-          <div>
-            <span className="mono why-label">Why here</span>
-            <ul className="why">
-              {WHY.map((w) => (
-                <li key={w.title}>
-                  <h3>{w.title}</h3>
-                  <p>{w.body}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
-      </section>
-
-      {/* 5. Build with us */}
-      <section className="scene" id="apply">
-        <div className="pin">
-          <canvas id="applySun" aria-hidden="true" />
-          <div className="apply-copy" id="applyCopy">
-            <h2>Build with us.</h2>
-            <p>Few get in.</p>
-            <Link className="apply-btn" href="/apply">
-              Apply <span>→</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Credits */}
-      <section className="credits wrap" id="back" aria-label="Partners">
-        <div className="cr-row">
-          <span className="mono">Backed by</span>
-          <div className="cr-logos big">
-            {PARTNERS.map((p) => (
-              <a key={p.name} href={p.href} target="_blank" rel="noopener noreferrer">
-                <img className={p.className} src={p.src} alt={p.name} />
-              </a>
-            ))}
-          </div>
-        </div>
-        <div className="cr-row">
-          <span className="mono">Building with</span>
-          <div className="cr-logos small">
-            <img src="/brand/support-google.svg" alt="Google" />
-            <img src="/brand/support-aws.svg" alt="Amazon Web Services" className="aws" />
-            <img src="/brand/support-microsoft.svg" alt="Microsoft" />
-            <img src="/brand/support-anthropic.svg" alt="Anthropic" />
-            <img src="/brand/support-aiven.svg" alt="Aiven" />
-          </div>
-        </div>
-      </section>
-
-      <SiteFooter />
+      )}
     </div>
   );
 }

@@ -1,0 +1,60 @@
+/* A one-screen draft of the homepage. Every rule is scoped to .fh-one and builds on home.css. */
+/* One screen, never taller than the window. */
+.fh-one .o-screen{position:relative;height:100svh;min-height:520px;overflow:hidden;display:flex;flex-direction:column}
+.fh-one .o-stars{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* The canvas is wider than the disc, to leave room for the glow. The disc is 71% of it. */
+.fh-one .o-sun{position:absolute;top:calc(50% - min(112svh,74vw)/2);right:max(-7svh,-5vw);width:min(112svh,74vw);aspect-ratio:1;pointer-events:none;animation:o-rise 2.8s .15s ease-out both}
+@keyframes o-rise{from{opacity:0}to{opacity:1}}
+
+.fh-one .o-main{position:relative;z-index:2;padding:clamp(28px,5.5svh,60px) var(--gutter) 0;max-width:640px}
+.fh-one .o-name{font-family:var(--mono);font-weight:700;font-size:clamp(28px,3.2vw,44px);letter-spacing:.02em;line-height:1;white-space:nowrap}
+.fh-one .o-what{font-family:var(--mono);font-size:13px;line-height:1.7;color:rgba(242,239,234,.8);max-width:44ch;margin-top:clamp(18px,3svh,28px)}
+
+.fh-one .o-list{list-style:none;margin-top:clamp(22px,4.5svh,44px)}
+.fh-one .o-list a{display:grid;grid-template-columns:13ch 1fr;align-items:baseline;font-family:var(--mono);font-size:13px;line-height:1.5;padding-block:7px;color:rgba(242,239,234,.62);transition:color .2s}
+.fh-one .o-list a:hover, .fh-one .o-list a:focus-visible{color:var(--paper)}
+.fh-one .o-when{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:rgba(242,239,234,.36)}
+.fh-one .o-you a{color:var(--paper)}
+.fh-one .o-you .o-when{color:var(--sun-edge)}
+
+.fh-one .o-actions{display:flex;align-items:center;gap:28px;margin-top:clamp(22px,4.5svh,44px)}
+/* Apply: the one solid thing on the page. Set in the same type as the rest, it warms to the sun's colour on hover. */
+.fh-one .o-btn{display:inline-flex;align-items:center;gap:14px;background:var(--paper);color:#0b0a09;border-radius:3px;padding:15px 22px 15px 24px;font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;line-height:1;transition:background .3s,box-shadow .3s}
+.fh-one .o-btn span{display:inline-block;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.fh-one .o-btn:hover, .fh-one .o-btn:focus-visible{background:var(--sun-edge);box-shadow:0 0 28px rgba(255,150,60,.45)}
+.fh-one .o-btn:hover span, .fh-one .o-btn:focus-visible span{transform:translateX(5px)}
+.fh-one .o-film{background:none;border:0;border-bottom:1px solid var(--line-strong);padding:0 0 3px;color:rgba(242,239,234,.7);cursor:pointer;transition:color .25s,border-color .25s}
+.fh-one .o-film:hover{color:var(--paper);border-color:var(--paper)}
+
+.fh-one .o-foot{position:relative;z-index:2;margin-top:auto;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px 28px;padding:32px var(--gutter) calc(24px + env(safe-area-inset-bottom,0px))}
+.fh-one .o-backed{color:rgba(242,239,234,.4)}
+.fh-one .o-foot nav{display:flex;flex-wrap:wrap;gap:10px 24px;color:var(--muted)}
+.fh-one .o-foot nav a{transition:color .25s}
+.fh-one .o-foot nav a:hover{color:var(--paper)}
+
+.fh-one .o-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;background:rgba(6,6,5,.93)}
+.fh-one .o-modal video{height:min(86svh,780px);max-width:92vw;aspect-ratio:9/16;border-radius:10px;border:1px solid var(--line);background:#000}
+.fh-one .o-close{position:absolute;top:calc(20px + env(safe-area-inset-top,0px));right:var(--gutter);background:none;border:0;color:var(--paper);cursor:pointer;padding:8px 0}
+
+@media (max-width:1100px){
+  /* Phones: few things, in one calm column. The name, one line, the sun (whole, leaning right), the
+     list as plain single lines, Apply, and one row of links. The sun takes the height that is left. */
+  .fh-one{--gutter:24px}
+  .fh-one .o-screen{min-height:0}
+  .fh-one .o-main{display:contents}
+  .fh-one .o-name, .fh-one .o-what, .fh-one .o-list, .fh-one .o-actions{position:relative;z-index:2;flex:none;padding-inline:var(--gutter)}
+  .fh-one .o-name{order:1;font-size:26px;padding-top:calc(clamp(22px,4svh,40px) + env(safe-area-inset-top,0px))}
+  .fh-one .o-what{order:2;margin-top:14px;max-width:none;font-size:13px;line-height:1.6;color:rgba(242,239,234,.66)}
+  .fh-one .o-sun{order:3;position:relative;top:auto;right:auto;left:5vw;transform:none;align-self:center;flex:1 1 0;min-height:0;width:auto;height:auto;margin:-4svh 0 -5svh}
+  .fh-one .o-list{order:4;margin-top:0}
+  .fh-one .o-list a{display:block;font-size:14px;line-height:1.4;padding-block:6px;color:rgba(242,239,234,.72)}
+  .fh-one .o-when{display:none}
+  .fh-one .o-actions{order:5;margin-top:18px;gap:24px}
+  .fh-one .o-foot{order:6;flex:none;margin-top:0;justify-content:flex-start;padding:clamp(18px,3.4svh,30px) var(--gutter) calc(18px + env(safe-area-inset-bottom,0px));gap:12px}
+  .fh-one .o-backed{font-size:10px;letter-spacing:.08em;line-height:1.7;width:100%;text-wrap:balance}
+  .fh-one .o-foot nav{width:100%;justify-content:space-between;gap:0}
+  .fh-one .o-foot nav a:nth-child(n+5){display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .fh-one .o-sun, .fh-one .o-name, .fh-one .o-what, .fh-one .o-list, .fh-one .o-actions, .fh-one .o-foot{animation:none}
+}
