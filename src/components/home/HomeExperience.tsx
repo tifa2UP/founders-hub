@@ -142,7 +142,10 @@ export default function HomeExperience() {
             {YEAR.map((m) => {
               const inner = (
                 <>
-                  <span className="o-when">{m.when}</span>
+                  <span className="o-when">
+                    {m.when.split(" ")[0]}
+                    {m.when.includes(" ") && <span className="o-yr"> {m.when.split(" ")[1]}</span>}
+                  </span>
                   <span data-type>{m.title}</span>
                 </>
               );

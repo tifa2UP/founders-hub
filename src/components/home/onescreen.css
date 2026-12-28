@@ -47,12 +47,19 @@
   .fh-one .o-what{order:2;margin-top:14px;max-width:none;font-size:13px;line-height:1.6;color:rgba(242,239,234,.66)}
   .fh-one .o-sun{order:3;position:relative;top:auto;right:auto;left:5vw;transform:none;align-self:center;flex:1 1 0;min-height:0;width:auto;height:auto;margin:-4svh 0 -5svh}
   .fh-one .o-list{order:4;margin-top:0}
-  .fh-one .o-list a{display:block;font-size:14px;line-height:1.4;padding-block:6px;color:rgba(242,239,234,.72)}
-  .fh-one .o-when{display:none}
-  .fh-one .o-actions{order:5;margin-top:18px;gap:24px}
-  .fh-one .o-foot{order:6;flex:none;margin-top:0;justify-content:flex-start;padding:clamp(18px,3.4svh,30px) var(--gutter) calc(18px + env(safe-area-inset-bottom,0px));gap:12px}
+  /* The list keeps its dates on phones, as a narrow first column with the month only. */
+  .fh-one .o-list a{grid-template-columns:5.5ch 1fr;font-size:clamp(11.5px,3.3vw,13px);line-height:1.4;padding-block:7px;color:rgba(242,239,234,.72)}
+  .fh-one .o-you a{color:var(--paper)}
+  .fh-one .o-when{font-size:10px}
+  .fh-one .o-yr{display:none}
+  .fh-one .o-actions{order:5;margin-top:16px;gap:22px}
+  /* Apply is wide and easy to hit with a thumb; the film sits beside it. */
+  .fh-one .o-btn{flex:1;justify-content:space-between;padding:17px 22px}
+  .fh-one .o-film{flex:none;padding-block:10px 9px}
+  .fh-one .o-foot{order:6;flex:none;margin-top:0;justify-content:flex-start;padding:clamp(16px,3svh,26px) var(--gutter) calc(14px + env(safe-area-inset-bottom,0px));gap:10px}
   .fh-one .o-backed{font-size:10px;letter-spacing:.08em;line-height:1.7;width:100%;text-wrap:balance}
-  .fh-one .o-foot nav{width:100%;justify-content:space-between;gap:0}
+  .fh-one .o-foot nav{width:100%;justify-content:space-between;gap:0;border-top:1px solid var(--line);margin-top:2px}
+  .fh-one .o-foot nav a{padding-block:13px 4px}
   .fh-one .o-foot nav a:nth-child(n+5){display:none}
 }
 @media (prefers-reduced-motion:reduce){
