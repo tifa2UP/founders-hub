@@ -11,7 +11,8 @@
 .fh-home a{color:inherit;text-decoration:none}
 .fh-home img{max-width:100%;display:block}
 .fh-home .mono{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
-.fh-home h1, .fh-home h2, .fh-home h3{font-family:var(--display);font-weight:400;letter-spacing:-.02em;text-wrap:balance}
+/* Headings are set in the same type as the logo. */
+.fh-home h1, .fh-home h2, .fh-home h3{font-family:var(--mono);font-weight:700;letter-spacing:0;text-wrap:balance}
 .fh-home .wrap{padding-left:var(--gutter);padding-right:var(--gutter)}
 .fh-home .sun{display:inline-block;border-radius:50%;
     background:radial-gradient(circle at 50% 50%, var(--sun-core) 0%, var(--sun-mid) 59.5%, transparent 60%),
